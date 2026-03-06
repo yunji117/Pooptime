@@ -13,6 +13,7 @@ const endpoints = {
   knowledge: "http://localhost:8080/knowledge",
   horror: "http://localhost:8080/horror",
 };
+const difficultyOptions = ["easy", "medium", "hard"];
 
 function AdminQuiz() {
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ function AdminQuiz() {
     answer: "",
     title: "",
     problem: "",
+    difficulty: "easy",
   });
 
   const [drafts, setDrafts] = useState({});
@@ -57,7 +59,7 @@ function AdminQuiz() {
   }, [tab]);
 
   const resetForm = () => {
-    setForm({ question: "", answer: "", title: "", problem: "" });
+    setForm({ question: "", answer: "", title: "", problem: "", difficulty: "easy" });
   };
 
   const createItem = async () => {
@@ -66,7 +68,9 @@ function AdminQuiz() {
       const payload =
         tab === "horror"
           ? { title: form.title, problem: form.problem, answer: form.answer }
-          : { question: form.question, answer: form.answer };
+          : tab === "knowledge"
+            ? { question: form.question, answer: form.answer, difficulty: form.difficulty }
+            : { question: form.question, answer: form.answer };
 
       const response = await fetch(endpoints[tab], {
         method: "POST",
@@ -185,6 +189,37 @@ function AdminQuiz() {
       );
     }
 
+    if (tab === "knowledge") {
+      return (
+        <>
+          <textarea
+            placeholder="질문"
+            className="rounded-md border border-gray-200 p-2 min-h-20"
+            value={form.question}
+            onChange={(e) => setForm((prev) => ({ ...prev, question: e.target.value }))}
+          />
+          <input
+            type="text"
+            placeholder="정답"
+            className="rounded-md border border-gray-200 p-2"
+            value={form.answer}
+            onChange={(e) => setForm((prev) => ({ ...prev, answer: e.target.value }))}
+          />
+          <select
+            className="rounded-md border border-gray-200 p-2"
+            value={form.difficulty}
+            onChange={(e) => setForm((prev) => ({ ...prev, difficulty: e.target.value }))}
+          >
+            {difficultyOptions.map((level) => (
+              <option key={level} value={level}>
+                {level}
+              </option>
+            ))}
+          </select>
+        </>
+      );
+    }
+
     return (
       <>
         <textarea
@@ -240,6 +275,68 @@ function AdminQuiz() {
               }))
             }
           />
+          <div className="flex gap-2">
+            <Button text="수정" colorClass="bg-(--brand-600) text-white" clickEvent={() => updateItem(item.id)} />
+            <Button text="삭제" colorClass="bg-red-500 text-white" clickEvent={() => deleteItem(item.id)} />
+          </div>
+        </div>
+      );
+    }
+
+    if (tab === "knowledge") {
+      return (
+        <div key={item.id} className="rounded-lg border border-(--brand-100) p-3">
+          <textarea
+            className="w-full mb-2 rounded-md border border-gray-200 p-2 min-h-20"
+            value={draft.question ?? item.question ?? ""}
+            onChange={(e) =>
+              setDrafts((prev) => ({
+                ...prev,
+                [item.id]: {
+                  ...prev[item.id],
+                  question: e.target.value,
+                  answer: draft.answer ?? item.answer,
+                  difficulty: draft.difficulty ?? item.difficulty ?? "easy",
+                },
+              }))
+            }
+          />
+          <input
+            className="w-full mb-2 rounded-md border border-gray-200 p-2"
+            value={draft.answer ?? item.answer ?? ""}
+            onChange={(e) =>
+              setDrafts((prev) => ({
+                ...prev,
+                [item.id]: {
+                  ...prev[item.id],
+                  answer: e.target.value,
+                  question: draft.question ?? item.question,
+                  difficulty: draft.difficulty ?? item.difficulty ?? "easy",
+                },
+              }))
+            }
+          />
+          <select
+            className="w-full mb-2 rounded-md border border-gray-200 p-2"
+            value={draft.difficulty ?? item.difficulty ?? "easy"}
+            onChange={(e) =>
+              setDrafts((prev) => ({
+                ...prev,
+                [item.id]: {
+                  ...prev[item.id],
+                  difficulty: e.target.value,
+                  question: draft.question ?? item.question,
+                  answer: draft.answer ?? item.answer,
+                },
+              }))
+            }
+          >
+            {difficultyOptions.map((level) => (
+              <option key={level} value={level}>
+                {level}
+              </option>
+            ))}
+          </select>
           <div className="flex gap-2">
             <Button text="수정" colorClass="bg-(--brand-600) text-white" clickEvent={() => updateItem(item.id)} />
             <Button text="삭제" colorClass="bg-red-500 text-white" clickEvent={() => deleteItem(item.id)} />
