@@ -1,109 +1,75 @@
 import { useState } from "react";
-// '자세히' 모달 컴포넌트 추가
 import DetailModal from "../components/DetailModal";
 
 function Terms({ nextHandle }) {
-
   const [allChecked, setAllChecked] = useState(false);
   const [privacyChecked, setPrivacyChecked] = useState(false);
   const [termsChecked, setTermsChecked] = useState(false);
-
-  // 모달 상태
   const [modalContent, setModalContent] = useState(null);
 
-  // '자세히' 모달 닫기 함수
-  const closeModal = () => setModalContent(null);
   const handleAllChecked = () => {
-    const newValue = !allChecked;
-    setAllChecked(newValue);
-    setPrivacyChecked(newValue);
-    setTermsChecked(newValue);
-  }
-
-  const handlePrivacyChecked = () => {
-    const newValue = !privacyChecked;
-    setPrivacyChecked(newValue);
-    if (newValue && termsChecked) {
-      setAllChecked(true);
-    } else {
-      setAllChecked(false);
-    }
+    const checked = !allChecked;
+    setAllChecked(checked);
+    setPrivacyChecked(checked);
+    setTermsChecked(checked);
   };
-
+  const handlePrivacyChecked = () => {
+    const checked = !privacyChecked;
+    setPrivacyChecked(checked);
+    setAllChecked(checked && termsChecked);
+  };
   const handleTermsChecked = () => {
-    const newValue = !termsChecked;
-    setTermsChecked(newValue);
-    if (newValue && privacyChecked) {
-      setAllChecked(true);
-    } else {
-      setAllChecked(false);
-    }
-  }
+    const checked = !termsChecked;
+    setTermsChecked(checked);
+    setAllChecked(checked && privacyChecked);
+  };
+  const showDetail = (title) => setModalContent(
+    <div>
+      <h3 className="mb-3 text-base font-bold">{title}</h3>
+      <p className="text-sm leading-6 text-stone-600">여기에 {title}의 자세한 내용이 들어갑니다.</p>
+    </div>
+  );
+
+  const canContinue = privacyChecked && termsChecked;
 
   return (
     <div>
-      <div className="text-xl">
-        <h2>회원가입 약관 동의</h2>
-      </div>
-      <div className="mt-6 mb-1">
-        <label className="flex items-center mb-3">
-          <input className="mr-2" type="checkbox" checked={allChecked} onChange={handleAllChecked} />
-          <p className="text-xs">약관 전체 동의 하기</p>
-        </label>
-        <div className="flex items-center justify-between mb-3">
-          <label className="flex items-center">
-            <input className="mr-2" type="checkbox" checked={privacyChecked} onChange={handlePrivacyChecked} />
-            <p className="text-xs">개인정보 수집 및 이용 동의 (필수)</p>
-          </label>
-          <button className="text-xs"
-            onClick={() => setModalContent(
-              <div>
-                <h3 className="text-sm font-bold mb-2">이용약관</h3>
-                <p className="text-[10px]">여기에 이용약관의 자세한 내용이 들어갑니다.</p>
-              </div>
-            )} >
-            자세히
-          </button>
-        </div>
-        <div className="flex items-center justify-between mb-3">
-          <label className="flex items-center">
-            <input className="mr-2" type="checkbox" checked={termsChecked} onChange={handleTermsChecked} />
-            <p className="text-xs">이용약관 동의 (필수)</p>
-          </label>
-          <button className="text-xs"
-            onClick={() => setModalContent(
-              <div>
-                <h3 className="text-sm font-bold mb-2">이용약관</h3>
-                <p className="text-[10px]">여기에 이용약관의 자세한 내용이 들어갑니다.</p>
-              </div>
-            )} >
-            자세히
-          </button>
-        </div>
-        <div>
-          <p className="text-[10px] text-[#939393]">
-            모든 필수 약관에 동의하셔야 회원가입이 가능합니다. <br /> 📝
-            [동의하기] 버튼을 누르면 약관에 동의한 것으로 간주됩니다.
-          </p>
-        </div>
-        <button className={`flex w-full justify-center rounded-[3px] p-2 mt-5 transition-colors ${privacyChecked && termsChecked ? "bg-(--brand-600) text-white hover:bg-(--brand-700)" : "bg-(--brand-100) text-(--brand-700)"}`}
-          onClick={() => {
-            if (privacyChecked && termsChecked) {
-              nextHandle() // 회원가입 페이지로 이동
-            } else {
-              alert("모든 필수 약관에 동의하셔야 회원가입이 가능합니다.");
-            }
-          }}
-        >
-          다음
-        </button>
+      <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-(--brand-200) bg-(--brand-50) px-4 py-4 transition hover:border-(--brand-300)">
+        <input className="h-5 w-5 shrink-0 accent-(--brand-600)" type="checkbox" checked={allChecked} onChange={handleAllChecked} />
+        <span className="min-w-0 break-keep">
+          <span className="block text-sm font-bold text-(--text-900)">약관 전체 동의</span>
+          <span className="mt-0.5 block text-xs leading-5 text-(--text-600)">필수 약관에 한 번에 동의해요.</span>
+        </span>
+      </label>
 
-        <DetailModal isOpen={modalContent !== null} onClose={closeModal}>
-          {modalContent}
-        </DetailModal>
+      <div className="mt-4 overflow-hidden rounded-2xl border border-stone-200 bg-white">
+        <div className="flex items-center gap-2 border-b border-stone-100 px-3.5 py-4 sm:px-4">
+          <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
+            <input className="h-4 w-4 shrink-0 accent-(--brand-600)" type="checkbox" checked={privacyChecked} onChange={handlePrivacyChecked} />
+            <span className="whitespace-nowrap text-xs font-medium sm:text-sm">
+              개인정보 수집·이용 <b className="text-(--brand-600)">(필수)</b>
+            </span>
+          </label>
+          <button type="button" className="shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1 text-xs font-semibold text-stone-500 hover:bg-stone-100" onClick={() => showDetail("개인정보 수집 및 이용 안내")}>자세히</button>
+        </div>
+        <div className="flex items-center gap-2 px-3.5 py-4 sm:px-4">
+          <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
+            <input className="h-4 w-4 shrink-0 accent-(--brand-600)" type="checkbox" checked={termsChecked} onChange={handleTermsChecked} />
+            <span className="whitespace-nowrap text-xs font-medium sm:text-sm">
+              서비스 이용약관 <b className="text-(--brand-600)">(필수)</b>
+            </span>
+          </label>
+          <button type="button" className="shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1 text-xs font-semibold text-stone-500 hover:bg-stone-100" onClick={() => showDetail("서비스 이용약관")}>자세히</button>
+        </div>
       </div>
+
+      <p className="mt-3 break-keep text-xs leading-5 text-stone-500">필수 약관에 모두 동의해 주세요.</p>
+      <button type="button" disabled={!canContinue} className={`mt-7 flex w-full justify-center rounded-xl px-4 py-3.5 text-sm font-bold transition ${canContinue ? "bg-(--brand-600) text-white shadow-lg shadow-(--brand-200) hover:-translate-y-0.5 hover:bg-(--brand-700)" : "cursor-not-allowed bg-stone-100 text-stone-400"}`} onClick={nextHandle}>
+        동의하고 계속하기
+      </button>
+
+      <DetailModal isOpen={modalContent !== null} onClose={() => setModalContent(null)}>{modalContent}</DetailModal>
     </div>
-
   );
 }
 

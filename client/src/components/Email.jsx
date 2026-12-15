@@ -1,162 +1,109 @@
-// src/components/Email.jsx
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { userRegister } from "../context/RegisterContext";
 import { verifyEmail } from "../api/fectchApi";
 
 function Email({ nextHandle }) {
-  const [email, setemail] = useState('');
-  const [isEmailVaild, setIsEmailVaild] = useState(false);
+  const [email, setEmail] = useState("");
+  const [isEmailValid, setIsEmailValid] = useState(false);
   const [showEmailError, setShowEmailError] = useState(false);
-  const [authCode, setAuthCode] = useState(''); // 사용자가 입력하는 인증번호
-  const [isCodeMatch, setIsCodeMatch] = useState(null); // null: 아직 입력 안 함, true/false
-  const { updateFormData } = userRegister();
-
-  // 인증 번호 1분에 1개, 타이머와 인터벌 ID 상태 추가
+  const [authCode, setAuthCode] = useState("");
+  const [isCodeMatch, setIsCodeMatch] = useState(null);
   const [timer, setTimer] = useState(0);
   const [intervalId, setIntervalId] = useState(null);
   const [isCooldown, setIsCooldown] = useState(false);
+  const { updateFormData } = userRegister();
 
-  // 이메일 정규식 검사
-  const validateEmail = (email) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  };
+  const validateEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
   useEffect(() => {
-    setIsEmailVaild(validateEmail(email));
+    setIsEmailValid(validateEmail(email));
     setShowEmailError(email !== "" && !validateEmail(email));
   }, [email]);
 
-  // 인터벌 클리어 (컴포넌트 언마운트 시)
-  useEffect(() => {
-    return () => {
-      if (intervalId) clearInterval(intervalId);
-    };
+  useEffect(() => () => {
+    if (intervalId) clearInterval(intervalId);
   }, [intervalId]);
- 
 
-
-  // 인증코드 전송
   const handleSendCode = async () => {
-    // 이미 타이머가 돌아가고 있다면 막기
-    if (isCooldown) {alert("이미 인증번호를 전송했습니다.");   return};
-
-    
+    if (isCooldown) return;
     try {
-      //? fetchAPI를 사용함에 따라 기존의 코드 주석
-      verifyEmail(email).then(data => {
-        if(data.status === 200){
-          alert("이메일이 전송 되었습니다.");
-        }
-      })
-
-      // 쿨다운 시작
-      setIsCooldown(true)
-
-      // 인증번호 1분 = 1개, 1분 타이머 시작
-      // 타이머 및 쿨다운 설정
-      setTimer(60); // 60초 시작
+      const data = await verifyEmail(email);
+      if (data.status === 200) alert("인증번호를 전송했습니다.");
+      setIsCooldown(true);
+      setTimer(60);
       const id = setInterval(() => {
-        setTimer((prev) => {
-          if (prev <= 1) {
-            clearInterval(id); // 타이머 끝나면 정지
-            setIsCooldown(false);  // 타이머 끝나면 쿨다운 해제
+        setTimer((previous) => {
+          if (previous <= 1) {
+            clearInterval(id);
+            setIsCooldown(false);
             return 0;
           }
-          return prev - 1;
+          return previous - 1;
         });
       }, 1000);
-      setIntervalId(id); // 인터벌 ID 저장해서 나중에 정리
-
-
-
-    } catch (err) {
-      console.error(err);
-      alert("인증번호 전송 실패!");
+      setIntervalId(id);
+    } catch (error) {
+      console.error(error);
+      alert("인증번호 전송에 실패했습니다.");
     }
   };
 
-  const handleCheckCode = async (e) => {
-    const value = e.target.value;
+  const handleCheckCode = async (event) => {
+    const value = event.target.value.replace(/\D/g, "").slice(0, 6);
     setAuthCode(value);
-    setIsCodeMatch(value);
-
-    if (value.length === 6) {
-      try {
-        const res = await fetch("http://localhost:8080/email/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ code: value }),
-        });
-
-        const data = await res.json();
-        setIsCodeMatch(data.success); // true or false
-      } catch (err) {
-        console.error(err);
-        alert("인증번호 확인 실패!");
-      }
-    } else {
+    if (value.length !== 6) {
       setIsCodeMatch(null);
+      return;
+    }
+    try {
+      const response = await fetch("http://localhost:8080/email/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ code: value }),
+      });
+      const data = await response.json();
+      setIsCodeMatch(data.success);
+    } catch (error) {
+      console.error(error);
+      alert("인증번호 확인에 실패했습니다.");
     }
   };
 
   const handleNext = () => {
-    if (isCodeMatch && nextHandle) {
-      updateFormData("email", email);
-      nextHandle(); // 다음 단계로 이동
-    }
-  }
-
+    if (!isCodeMatch || !nextHandle) return;
+    updateFormData("email", email);
+    nextHandle();
+  };
 
   return (
-    <div className="flex flex-col gap-1 w-full">
-      {/* 이메일 */}
-      <form className="flex flex-col gap-1">
-        <p className="text-sm">이메일</p>
-        <div className="flex justify-between">
-
-          <input type="text" className="w-9/12 bg-gray-300 focus:bg-gray-100"
-            value={email}
-            onChange={(e) => setemail(e.target.value)} />
-          <button
-            type="button"
-            onClick={handleSendCode}
-            disabled={!isEmailVaild}
-            className={`px-4 py-2 rounded transition-colors ${isEmailVaild ? "bg-(--brand-600) text-white hover:bg-(--brand-700)" : "bg-(--brand-100) text-(--brand-800)"}`}
-          >
-            인증
+    <div className="w-full space-y-5">
+      <form className="space-y-2" onSubmit={(event) => event.preventDefault()}>
+        <label className="block text-sm font-bold" htmlFor="register-email">이메일</label>
+        <div className="flex gap-2">
+          <input id="register-email" type="email" placeholder="name@example.com" className="h-12 min-w-0 flex-1 rounded-xl border border-stone-200 bg-stone-50 px-4 text-sm outline-none transition placeholder:text-stone-400 focus:border-(--brand-400) focus:bg-white focus:ring-4 focus:ring-(--brand-100)" value={email} onChange={(event) => setEmail(event.target.value)} />
+          <button type="button" onClick={handleSendCode} disabled={!isEmailValid || isCooldown} className={`shrink-0 rounded-xl px-4 text-sm font-bold transition ${isEmailValid && !isCooldown ? "bg-(--brand-600) text-white hover:bg-(--brand-700)" : "cursor-not-allowed bg-stone-100 text-stone-400"}`}>
+            {isCooldown ? `${timer}초` : "인증 요청"}
           </button>
         </div>
-        {showEmailError && (
-          <p className="text-xs text-red-500">이메일 형식과 일치하지 않습니다</p>
-        )}
+        {showEmailError ? <p className="text-xs text-red-600">올바른 이메일 형식으로 입력해 주세요.</p> : <p className="text-xs text-stone-500">가입 확인과 계정 보호에 사용됩니다.</p>}
       </form>
-      {/* 이메일 인증 */}
-      <div className="flex flex-col gap-1">
-        <p className="text-sm" >이메일 인증</p>
-        <input type='text' className="w-full bg-gray-300 py-2 focus:bg-gray-100"
-          value={authCode}
-          onChange={handleCheckCode}
-        />
-        {isCodeMatch === true && (
-          <p className="text-xs text-green-500">인증번호가 일치합니다</p>
-        )}
-        {isCodeMatch === false && (
-          <p className="text-xs text-red-500">다시 입력해주세요</p>
-        )}
+
+      <div className="space-y-2">
+        <label className="block text-sm font-bold" htmlFor="register-code">인증번호</label>
+        <div className="relative">
+          <input id="register-code" type="text" inputMode="numeric" maxLength="6" placeholder="6자리 인증번호" className="h-12 w-full rounded-xl border border-stone-200 bg-stone-50 px-4 pr-16 text-sm tracking-[0.25em] outline-none transition placeholder:tracking-normal placeholder:text-stone-400 focus:border-(--brand-400) focus:bg-white focus:ring-4 focus:ring-(--brand-100)" value={authCode} onChange={handleCheckCode} />
+          {timer > 0 && <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-(--brand-600)">{timer}초</span>}
+        </div>
+        {isCodeMatch === true && <p className="text-xs text-green-600">이메일 인증이 완료되었습니다.</p>}
+        {isCodeMatch === false && <p className="text-xs text-red-600">인증번호가 일치하지 않습니다.</p>}
       </div>
 
-      <button
-        type="button"
-        disabled={!isEmailVaild}
-        onClick={handleNext}
-        className={`w-full py-2 rounded transition-colors ${isCodeMatch ? "bg-(--brand-600) text-white hover:bg-(--brand-700)" : "bg-(--brand-100) text-(--brand-800)"}`}
-      >
-        다음
+      <button type="button" disabled={!isCodeMatch} onClick={handleNext} className={`mt-2 w-full rounded-xl px-4 py-3.5 text-sm font-bold transition ${isCodeMatch ? "bg-(--brand-600) text-white shadow-lg shadow-(--brand-200) hover:-translate-y-0.5 hover:bg-(--brand-700)" : "cursor-not-allowed bg-stone-100 text-stone-400"}`}>
+        인증하고 계속하기
       </button>
-
     </div>
-  )
+  );
 }
 
 export default Email;

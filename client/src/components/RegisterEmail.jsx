@@ -8,7 +8,7 @@ function RegisterEmail({nextHandle}) {
   // 다음
 
   return (
-    <div className="mt-4">
+    <div>
       <Email nextHandle={nextHandle}/>
     </div>
   )

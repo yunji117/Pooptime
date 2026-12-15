@@ -1,6 +1,6 @@
 import { useState } from "react";
 const forbiddenPattern = /[`<>\/]|script|onerror|onload|alert|<|>|\\/gi; //* 정규식 패턴
-function Input({ className, type, placeholder, name, value, onChange }) {
+function Input({ className, id, type, placeholder, name, value, onChange }) {
   const [inputPattern, setInputPattern] = useState(true);
   const inputForbiddenPattern = (e) => {
     let inputValue = e.target.value;
@@ -19,7 +19,7 @@ function Input({ className, type, placeholder, name, value, onChange }) {
     <div>
       <input
         className={className}
-        autoFocus
+        id={id}
         type={type}
         name={name}
         value={value}
