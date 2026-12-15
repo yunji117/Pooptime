@@ -20,6 +20,7 @@ import AdminQuiz from "./pages/AdminQuiz.jsx";
 import QuizRequest from "./pages/QuizRequest.jsx";
 import MyQuizRequests from "./pages/MyQuizRequests.jsx";
 import AdminQuizRequests from "./pages/AdminQuizRequests.jsx";
+import OAuthCallback from "./pages/OAuthCallback.jsx";
 import { LoginProvider } from "./context/loginContext.jsx";
 
 import Nav from "./commonComponents/Nav.jsx";
@@ -43,6 +44,7 @@ function App() {
               <Route path="/Community/write/:board_id" element={<Write />} />
               <Route path="/" element={<Login />} />
               <Route path="/Login" element={<Login />} />
+              <Route path="/oauth/callback" element={<OAuthCallback />} />
               <Route path="/Mypage" element={<Mypage />} />
               <Route path="/Mypage/info" element={<MemberInfo />} />
               <Route path="/Mypage/correct" element={<MyCorrectQuiz />} />

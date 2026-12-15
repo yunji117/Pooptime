@@ -17,6 +17,20 @@ CREATE TABLE IF NOT EXISTS user_connection (
   user_id INTEGER UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS oauth_accounts (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider VARCHAR(20) NOT NULL
+    CHECK (provider IN ('google', 'naver', 'kakao')),
+  provider_user_id VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  UNIQUE (provider, provider_user_id),
+  UNIQUE (user_id, provider)
+);
+
+CREATE INDEX IF NOT EXISTS oauth_accounts_user_id_idx
+  ON oauth_accounts(user_id);
+
 CREATE TABLE IF NOT EXISTS board (
   board_id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,

@@ -14,6 +14,7 @@ import comment from "./routes/comment.js";
 import check from "./routes/authRoutes.js";
 import support from "./routes/support.js";
 import quizRequests from "./routes/quizRequests.js";
+import oauth from "./routes/oauth.js";
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import YAML from 'yamljs';
@@ -67,6 +68,7 @@ app.use("/comment", comment);
 app.use("/email", email);
 app.use("/support", support);
 app.use("/quiz-requests", quizRequests);
+app.use("/oauth", oauth);
 
 const PORT = process.env.SERVERPORT;
 app.listen(PORT, () => {

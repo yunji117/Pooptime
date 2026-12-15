@@ -8,6 +8,7 @@ router.get("/check", async (req, res) => {
       success: true,
       user: {
         id: req.session.user.id,
+        user_id: req.session.user.user_id,
         user_nick: req.session.user.user_nick,
         user_email: req.session.user.user_email,
         is_admin: req.session.user.is_admin,
