@@ -17,6 +17,9 @@ import RegisterMain from "./pages/RegisterMain.jsx";
 import Support from "./pages/Support.jsx";
 import AdminSupport from "./pages/AdminSupport.jsx";
 import AdminQuiz from "./pages/AdminQuiz.jsx";
+import QuizRequest from "./pages/QuizRequest.jsx";
+import MyQuizRequests from "./pages/MyQuizRequests.jsx";
+import AdminQuizRequests from "./pages/AdminQuizRequests.jsx";
 import { LoginProvider } from "./context/loginContext.jsx";
 
 import Nav from "./commonComponents/Nav.jsx";
@@ -47,9 +50,12 @@ function App() {
               <Route path="/Mypage/favorite" element={<MyFavorite />} />
               <Route path="/Mypage/recommend" element={<MyRecommend />} />
               <Route path="/Mypage/support" element={<Support />} />
+              <Route path="/Mypage/quiz-requests" element={<MyQuizRequests />} />
               <Route path="/Admin/login" element={<Navigate to="/" replace />} />
               <Route path="/Admin/support" element={<AdminSupport />} />
               <Route path="/Admin/quiz" element={<AdminQuiz />} />
+              <Route path="/Admin/quiz-requests" element={<AdminQuizRequests />} />
+              <Route path="/Quiz/request" element={<QuizRequest />} />
               <Route path="/Register" element={<RegisterMain />} />
               {/* Layout 적용 구간: path 가 "/KnowledgeHorror" 또는 "/Quiz" 인 경우에만 */}
               <Route element={<Layout />}>

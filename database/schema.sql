@@ -96,3 +96,37 @@ CREATE TABLE IF NOT EXISTS support_inquiry (
   reply TEXT,
   replied_at TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS quiz_request_batches (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS quiz_request_items (
+  id SERIAL PRIMARY KEY,
+  request_id INTEGER NOT NULL REFERENCES quiz_request_batches(id) ON DELETE CASCADE,
+  category VARCHAR(20) NOT NULL
+    CHECK (category IN ('quiz', 'knowledge', 'horror')),
+  title TEXT,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  difficulty VARCHAR(10)
+    CHECK (difficulty IS NULL OR difficulty IN ('easy', 'medium', 'hard')),
+  status VARCHAR(20) NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'reviewing', 'completed', 'rejected')),
+  admin_note TEXT,
+  registered_quiz_id INTEGER,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  registered_at TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS quiz_request_batches_user_id_idx
+  ON quiz_request_batches(user_id);
+
+CREATE INDEX IF NOT EXISTS quiz_request_items_request_id_idx
+  ON quiz_request_items(request_id);
+
+CREATE INDEX IF NOT EXISTS quiz_request_items_status_idx
+  ON quiz_request_items(status);

@@ -13,6 +13,7 @@ import email from "./routes/email.js";
 import comment from "./routes/comment.js";
 import check from "./routes/authRoutes.js";
 import support from "./routes/support.js";
+import quizRequests from "./routes/quizRequests.js";
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import YAML from 'yamljs';
@@ -65,6 +66,7 @@ app.use("/login", login);
 app.use("/comment", comment);
 app.use("/email", email);
 app.use("/support", support);
+app.use("/quiz-requests", quizRequests);
 
 const PORT = process.env.SERVERPORT;
 app.listen(PORT, () => {

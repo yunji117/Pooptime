@@ -26,26 +26,24 @@ function Mypage() {
         <h4 className="text-xm ml-4">{nickname} 님</h4>
       </div>
       {isAdmin && (
-        <button
-          type="button"
-          onClick={() => navigate("/Admin/quiz")}
-          className="group mb-4 flex w-full items-center justify-between rounded-2xl bg-(--brand-900) p-4 text-left text-white shadow-[0_14px_35px_-18px_rgba(61,38,31,0.85)] transition hover:-translate-y-0.5 hover:bg-(--brand-800)"
-        >
-          <span className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
-              </svg>
-            </span>
-            <span>
-              <span className="block text-xs font-semibold text-(--brand-300)">관리자 전용</span>
-              <span className="mt-0.5 block text-sm font-bold">{"\uD034\uC988 수정하기"}</span>
-            </span>
-          </span>
-          <svg className="h-5 w-5 text-white/60 transition group-hover:translate-x-1 group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m9 18 6-6-6-6" />
-          </svg>
-        </button>
+        <div className="mb-4 grid gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => navigate("/Admin/quiz")}
+            className="group flex w-full items-center justify-between rounded-2xl bg-(--brand-900) p-4 text-left text-white shadow-[0_14px_35px_-18px_rgba(61,38,31,0.85)] transition hover:-translate-y-0.5 hover:bg-(--brand-800)"
+          >
+            <span><span className="block text-xs font-semibold text-(--brand-300)">관리자 전용</span><span className="mt-0.5 block text-sm font-bold">{"\uD034\uC988 수정하기"}</span></span>
+            <span className="text-white/60">→</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/Admin/quiz-requests")}
+            className="group flex w-full items-center justify-between rounded-2xl bg-(--brand-700) p-4 text-left text-white shadow-[0_14px_35px_-18px_rgba(61,38,31,0.7)] transition hover:-translate-y-0.5 hover:bg-(--brand-800)"
+          >
+            <span><span className="block text-xs font-semibold text-(--brand-200)">관리자 요청함</span><span className="mt-0.5 block text-sm font-bold">{"요청 받은 \uD034\uC988"}</span></span>
+            <span className="text-white/60">→</span>
+          </button>
+        </div>
       )}
       <button
         type="button"
@@ -61,6 +59,14 @@ function Mypage() {
         className="flex w-full items-center justify-between shadow-[0_0_5px_0_rgba(0,0,0,0.1),0_0_1px_0_rgba(0,0,0,0.1)] p-3 mb-2"
       >
         <p className="text-sm">내가 맞춘 퀴즈</p>
+        <img src="./public/img/arrowRight.svg" alt="" />
+      </button>
+      <button
+        type="button"
+        onClick={() => navigate("/Mypage/quiz-requests")}
+        className="flex w-full items-center justify-between shadow-[0_0_5px_0_rgba(0,0,0,0.1),0_0_1px_0_rgba(0,0,0,0.1)] p-3 mb-2"
+      >
+        <p className="text-sm">{"요청한 \uD034\uC988"}</p>
         <img src="./public/img/arrowRight.svg" alt="" />
       </button>
       <button

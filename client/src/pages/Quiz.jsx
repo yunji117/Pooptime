@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import QuizCard from "../components/QuizCard";
 import QuizButton from "../components/QuizButton";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import fallbackQuiz from "../../../server/routes/quiz.json";
 import fallbackHorror from "../../../server/routes/horror.json";
 
@@ -13,6 +13,7 @@ const fallbackDataByCategory = {
 
 function AllCategory() {
   const location = useLocation();
+  const navigate = useNavigate();
   const category = location.state?.category || "quiz"; // 기본값 설정
   const isHorror = category === "horror";
   const [data, setData] = useState([]);
@@ -127,6 +128,16 @@ function AllCategory() {
             isFirst={visibleNum === 0}
             isLast={visibleNum >= visibleData.length - 1}
           />
+          <div className="mt-3 flex justify-end">
+            <button
+              type="button"
+              onClick={() => navigate("/Quiz/request")}
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-(--text-600) transition hover:bg-(--brand-50) hover:text-(--brand-800)"
+            >
+              <span className="text-base leading-none text-(--brand-600)">+</span>
+              {"\uD034\uC988 등록 요청하기"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
