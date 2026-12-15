@@ -73,7 +73,6 @@ function AllCategory() {
     ? data
     : fallbackDataByCategory[category] || [];
   const visibleNum = Math.min(num, Math.max(visibleData.length - 1, 0));
-
   //버튼 이벤트
   const prevBtn = () => {
     if (num > 0) {
@@ -88,10 +87,9 @@ function AllCategory() {
 
   if (isLoading && visibleData.length === 0) {
     return (
-      <div className="w-full max-w-3xl px-4">
-        <div className="rounded-2xl bg-(--surface-0) p-8 text-center text-(--text-600) shadow-sm">
-          퀴즈를 불러오는 중입니다.
-        </div>
+      <div className="w-full animate-pulse px-1">
+        <div className="h-80 rounded-[28px] bg-white" />
+        <div className="mt-4 h-48 rounded-[24px] bg-white" />
       </div>
     );
   }
@@ -110,16 +108,18 @@ function AllCategory() {
 
 
   return (
-    <div className={`w-full max-w-3xl px-4 ${isHorror ? "pb-20 -mt-4" : ""}`}>
-      <div className={isHorror ? "flex min-h-[calc(100vh-9.5rem)] flex-col gap-4" : "w-full"}>
+    <div className="w-full px-1 pb-16 sm:px-3">
+      <div className="space-y-4">
         <div className={isHorror ? "flex-1 min-h-0" : ""}>
           <QuizCard
             quizData={visibleData[visibleNum]}
             category={category}
-            className={isHorror ? "h-full min-h-72 max-h-[calc(100vh-10rem)] overflow-y-auto pb-24" : ""}
+            current={visibleNum + 1}
+            total={visibleData.length}
+            className={isHorror ? "max-h-[58vh] min-h-80 overflow-y-auto" : ""}
           />
         </div>
-        <div className={isHorror ? "sticky bottom-30 z-10 rounded-2xl border border-(--brand-100) bg-(--surface-0)/95 p-4 shadow-[0_10px_30px_rgba(0,0,0,0.08)] backdrop-blur" : "mt-6"}>
+        <section aria-label="정답 입력" className="rounded-[24px] border border-stone-200 bg-white p-4 shadow-[0_8px_28px_rgba(30,25,20,0.04)] sm:p-5">
           <QuizButton
             nextBtn={() => nextBtn()}
             prevBtn={() => prevBtn()}
@@ -132,13 +132,13 @@ function AllCategory() {
             <button
               type="button"
               onClick={() => navigate("/Quiz/request")}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-(--text-600) transition hover:bg-(--brand-50) hover:text-(--brand-800)"
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-bold text-(--text-600) transition hover:bg-(--brand-50) hover:text-(--brand-800)"
             >
               <span className="text-base leading-none text-(--brand-600)">+</span>
               {"\uD034\uC988 등록 요청하기"}
             </button>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

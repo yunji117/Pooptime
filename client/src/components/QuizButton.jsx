@@ -128,7 +128,7 @@ function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isFirst = false
   }
 
   return (
-    <div className="flex flex-col gap-5 text-center">
+    <div className="flex flex-col gap-4 text-center">
       <DetailModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
         <div className="flex flex-col gap-4 text-center min-w-64">
           <div className="text-lg font-semibold text-blue-500">
@@ -163,26 +163,30 @@ function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isFirst = false
         </div>
       </DetailModal>
       <ToastPopup text={toastText} isShow={isShow} textColor={textColor} onClose={() => setIsShow(false)} />
-      <div className="w-full flex border border-[#D9D9D9]/70 rounded-md overflow-hidden">
+      <div className={`group flex w-full overflow-hidden rounded-2xl border border-stone-200 bg-white p-1.5 transition focus-within:border-(--brand-400) focus-within:shadow-[0_0_0_3px_rgba(180,119,75,0.10)] ${category === "horror" ? "flex-col" : ""}`}>
         {category === "horror" ? (
           <textarea
-            className="w-full outline-none p-3 min-h-20 resize-none"
+            className="min-h-24 w-full resize-none bg-transparent p-3 text-sm leading-6 outline-none placeholder:text-(--text-600)/50"
             placeholder="괴담 문제의 해답을 5단어 이상으로 입력해주세요."
             ref={inputRef}
           />
         ) : (
           <input
-            className="w-full outline-none p-2"
+            className="min-w-0 flex-1 bg-transparent px-3 py-2 text-[15px] outline-none placeholder:text-(--text-600)/50"
             type="text"
             placeholder="정답을 입력해주세요."
             ref={inputRef}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") checkAnswer();
+            }}
           />
         )}
         <button
-          className="bg-[#8E5E43] border-[#8E5E43] px-4 py-2 text-white whitespace-nowrap cursor-pointer self-stretch"
+          type="button"
+          className="self-stretch whitespace-nowrap rounded-xl bg-(--brand-700) px-5 py-3 text-sm font-bold text-white transition hover:bg-(--brand-800)"
           onClick={() => checkAnswer()}
         >
-          확인
+          제출
         </button>
       </div>
       {/* 정답보기 */}
