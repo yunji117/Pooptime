@@ -3,7 +3,7 @@ import QuizControl from "./QuizControl";
 import ToastPopup from "./ToastPopup";
 import DetailModal from "./DetailModal";
 
-function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isLast = false }) {
+function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isFirst = false, isLast = false }) {
   //정답인지 아닌지
   const [isAnswer, setIsAnswer] = useState(false);
   const [btnText, setBtnText] = useState('정답확인');
@@ -35,7 +35,7 @@ function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isLast = false 
     if (isShow) {
       const show = setTimeout(() => {
         setIsShow(false)
-      }, 1500)
+      }, 3000)
 
       return () => clearTimeout(show)
 
@@ -60,6 +60,32 @@ function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isLast = false 
     setIsAnswer(false);
     clearInput();
   }, [category]);
+
+  const showToast = (message, color = 'text-(--text-900)') => {
+    setToastText(message)
+    setTextColor(color)
+    setIsShow(true)
+  }
+
+  const handlePrev = () => {
+    if (isFirst) {
+      showToast('현재 첫 문제입니다.')
+      return
+    }
+    clearInput()
+    setIsAnswer(false)
+    prevBtn()
+  }
+
+  const handleNext = () => {
+    if (isLast) {
+      showToast('마지막 문제입니다.')
+      return
+    }
+    clearInput()
+    setIsAnswer(false)
+    nextBtn()
+  }
 
   //정답 제출 버튼
   const checkAnswer = () => {
@@ -118,8 +144,7 @@ function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isLast = false 
               className="flex-1 min-w-28 rounded-md bg-(--brand-100) text-(--brand-800) px-4 py-2 text-sm hover:bg-(--brand-200)"
               onClick={() => {
                 setIsModalOpen(false)
-                clearInput()
-                prevBtn()
+                handlePrev()
               }}
             >
               이전 문제
@@ -129,8 +154,7 @@ function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isLast = false 
               className="flex-1 min-w-28 rounded-md bg-(--brand-600) text-white px-4 py-2 text-sm hover:bg-(--brand-700)"
               onClick={() => {
                 setIsModalOpen(false)
-                clearInput()
-                nextBtn()
+                handleNext()
               }}
             >
               다음 문제
@@ -138,7 +162,7 @@ function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isLast = false 
           </div>
         </div>
       </DetailModal>
-      <ToastPopup text={toastText} isShow={isShow} textColor={textColor} />
+      <ToastPopup text={toastText} isShow={isShow} textColor={textColor} onClose={() => setIsShow(false)} />
       <div className="w-full flex border border-[#D9D9D9]/70 rounded-md overflow-hidden">
         {category === "horror" ? (
           <textarea
@@ -163,16 +187,8 @@ function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isLast = false 
       </div>
       {/* 정답보기 */}
       <QuizControl btnText={btnText} answerBtn={() => setIsAnswer(!isAnswer)}
-        prevBtn={() => {
-          clearInput()
-          setIsAnswer(false)
-          prevBtn()
-        }}
-        nextBtn={() => {
-          clearInput()
-          setIsAnswer(false)
-          nextBtn()
-        }} />
+        prevBtn={handlePrev}
+        nextBtn={handleNext} />
     </div>
   )
 }

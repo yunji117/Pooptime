@@ -124,6 +124,7 @@ function AllCategory() {
             prevBtn={() => prevBtn()}
             data={visibleData[visibleNum]}
             category={category}
+            isFirst={visibleNum === 0}
             isLast={visibleNum >= visibleData.length - 1}
           />
         </div>
