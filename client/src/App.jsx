@@ -19,6 +19,7 @@ import AdminSupport from "./pages/AdminSupport.jsx";
 import AdminQuiz from "./pages/AdminQuiz.jsx";
 import QuizRequest from "./pages/QuizRequest.jsx";
 import MyQuizRequests from "./pages/MyQuizRequests.jsx";
+import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
 import AdminQuizRequests from "./pages/AdminQuizRequests.jsx";
 import OAuthCallback from "./pages/OAuthCallback.jsx";
 import { LoginProvider } from "./context/loginContext.jsx";
@@ -53,6 +54,7 @@ function App() {
               <Route path="/Mypage/recommend" element={<MyRecommend />} />
               <Route path="/Mypage/support" element={<Support />} />
               <Route path="/Mypage/quiz-requests" element={<MyQuizRequests />} />
+              <Route path="/Mypage/privacy" element={<PrivacyPolicy />} />
               <Route path="/Admin/login" element={<Navigate to="/" replace />} />
               <Route path="/Admin/support" element={<AdminSupport />} />
               <Route path="/Admin/quiz" element={<AdminQuiz />} />

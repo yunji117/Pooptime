@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ContentListItem, MypageShell, MypageState } from "../components/MypageShell";
 
 function MyFavorite() {
   const navigate = useNavigate();
@@ -45,55 +46,15 @@ function MyFavorite() {
   };
 
   return (
-    <div className="w-full">
-      <div className="mb-4">
-        <button type="button" onClick={() => navigate(-1)}>
-          <img src="../public/img/arrowLeft.svg" alt="뒤로가기" />
-        </button>
-      </div>
-      <div className="flex items-center pb-3 mb-2">
-        <img className="w-10" src="../public/img/poopNameImg.svg" alt="프로필" />
-        <div className="ml-4">
-          <h4 className="text-base font-semibold text-(--text-900)">나의 즐겨찾기</h4>
-          <p className="text-xs text-(--text-600)">즐겨찾기한 컨텐츠를 한눈에 확인하세요.</p>
-        </div>
-      </div>
-
-      <div className="bg-(--surface-0) rounded-xl p-4 shadow-[0_0_5px_0_rgba(0,0,0,0.08)]">
-        {loading ? (
-          <p className="text-sm text-(--text-600)">불러오는 중...</p>
-        ) : items.length === 0 ? (
-          <p className="text-sm text-(--text-600)">즐겨찾기한 컨텐츠가 없습니다.</p>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-(--brand-100) p-3"
-              >
-                <button
-                  type="button"
-                  onClick={() => navigate(`/Community/CommunityDetail/${item.board_id}`)}
-                  className="flex-1 text-left"
-                >
-                  <div className="text-sm font-semibold text-(--text-900)">{item.title}</div>
-                  <div className="text-xs text-(--text-600)">
-                    작성자: {item.nickname} | {item.date ? String(item.date).split("T")[0].replace(/-/g, ".") : ""}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  className="text-xs text-(--brand-700) hover:text-(--brand-900)"
-                  onClick={() => removeItem(item.id, item.board_id)}
-                >
-                  즐찾삭제
-                </button>
-              </div>
-            ))}
+    <MypageShell eyebrow="FAVORITES" title="즐겨찾기" description="나중에 다시 보고 싶은 콘텐츠를 한곳에 모았어요.">
+      <MypageState loading={loading} emptyTitle="저장한 콘텐츠가 없어요" emptyDescription="마음에 드는 게시물을 즐겨찾기에 담아보세요.">
+        {!loading && items.length > 0 ? (
+          <div className="space-y-3">
+            {items.map((item) => <ContentListItem key={item.id} title={item.title} meta={`작성자 ${item.nickname || "-"}${item.date ? ` · ${String(item.date).split("T")[0].replace(/-/g, ".")}` : ""}`} onClick={() => navigate(`/Community/CommunityDetail/${item.board_id}`)} onRemove={() => removeItem(item.id, item.board_id)} removeLabel="해제" />)}
           </div>
-        )}
-      </div>
-    </div>
+        ) : null}
+      </MypageState>
+    </MypageShell>
   );
 }
 

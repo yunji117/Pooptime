@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { MypageShell, MypageState } from "../components/MypageShell";
 
 const categoryLabel = {
   quiz: "유머",
@@ -39,43 +40,21 @@ function MyCorrectQuiz() {
   }, [navigate]);
 
   return (
-    <div className="w-full">
-      <div className="mb-4">
-        <button type="button" onClick={() => navigate(-1)}>
-          <img src="../public/img/arrowLeft.svg" alt="뒤로가기" />
-        </button>
-      </div>
-      <div className="flex items-center pb-3 mb-5">
-        <img className="w-10" src="../public/img/poopNameImg.svg" alt="프로필" />
-        <div className="ml-4">
-          <h4 className="text-base font-semibold text-(--text-900)">내가 맞춘 퀴즈</h4>
-          <p className="text-xs text-(--text-600)">정답 처리된 퀴즈만 저장됩니다.</p>
-        </div>
-      </div>
-
-      <div className="bg-(--surface-0) rounded-xl p-4 shadow-[0_0_5px_0_rgba(0,0,0,0.08)]">
-        {loading ? (
-          <p className="text-sm text-(--text-600)">불러오는 중...</p>
-        ) : items.length === 0 ? (
-          <p className="text-sm text-(--text-600)">맞춘 퀴즈가 없습니다.</p>
-        ) : (
-          <div className="flex flex-col gap-4">
+    <MypageShell eyebrow="QUIZ HISTORY" title="내가 맞춘 퀴즈" description="정답을 맞힌 문제와 답을 다시 확인해 보세요.">
+      <MypageState loading={loading} emptyTitle="아직 맞춘 퀴즈가 없어요" emptyDescription="퀴즈에 도전하면 정답 기록이 이곳에 쌓여요.">
+        {!loading && items.length > 0 ? (
+          <div className="grid gap-3 sm:grid-cols-2">
             {items.map((item) => (
-              <div
-                key={item.id}
-                className="rounded-lg border border-(--brand-100) p-3"
-              >
-                <div className="text-xs text-(--text-600) mb-1">
-                  {categoryLabel[item.category] || item.category}
-                </div>
-                <div className="text-sm font-semibold text-(--text-900)">{item.question}</div>
-                <div className="text-xs text-(--text-600) mt-2">정답: {item.answer}</div>
-              </div>
+              <article key={item.id} className="rounded-3xl border border-stone-200 bg-white p-5 shadow-[0_18px_45px_-42px_rgba(61,38,31,0.55)]">
+                <span className="rounded-full bg-(--brand-50) px-3 py-1.5 text-[11px] font-bold text-(--brand-700)">{categoryLabel[item.category] || item.category}</span>
+                <h2 className="mt-4 break-keep text-sm font-bold leading-6 text-(--text-900)">{item.question}</h2>
+                <div className="mt-4 rounded-2xl bg-stone-50 px-4 py-3"><span className="text-[10px] font-bold tracking-wider text-(--brand-500)">ANSWER</span><p className="mt-1 text-sm text-(--text-600)">{item.answer}</p></div>
+              </article>
             ))}
           </div>
-        )}
-      </div>
-    </div>
+        ) : null}
+      </MypageState>
+    </MypageShell>
   );
 }
 

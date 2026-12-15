@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { MypageShell } from "../components/MypageShell";
 
 const quizWord = "\uD034\uC988";
 const statusInfo = {
@@ -31,20 +32,19 @@ function MyQuizRequests() {
   }, [navigate]);
 
   return (
-    <main className="mx-auto w-full max-w-3xl py-6">
-      <button onClick={() => navigate("/Mypage")} className="mb-5 text-sm font-semibold text-(--text-600)">← 마이페이지</button>
-      <header className="flex flex-col gap-4 rounded-[2rem] bg-(--brand-900) p-7 text-white sm:flex-row sm:items-end sm:justify-between sm:p-9">
-        <div><p className="text-xs font-bold tracking-[0.2em] text-(--brand-300)">MY REQUESTS</p><h1 className="mt-3 text-3xl font-bold">요청한 {quizWord}</h1><p className="mt-3 text-sm text-white/65">관리자 확인과 등록 상태를 확인하세요.</p></div>
-        <button onClick={() => navigate("/Quiz/request")} className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/15">새 요청 보내기</button>
-      </header>
-
-      {error && <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
+    <MypageShell
+      eyebrow="MY REQUESTS"
+      title={`요청한 ${quizWord}`}
+      description="관리자 확인과 문제 등록 상태를 확인하세요."
+      action={<button onClick={() => navigate("/Quiz/request")} className="shrink-0 rounded-2xl bg-white/10 px-4 py-3 text-sm font-bold transition hover:bg-white/15">새 요청 보내기</button>}
+    >
+      {error && <p className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
       {loading ? (
-        <div className="mt-6 space-y-4">{[0, 1, 2].map((item) => <div key={item} className="h-44 animate-pulse rounded-3xl bg-white" />)}</div>
+        <div className="space-y-4">{[0, 1, 2].map((item) => <div key={item} className="h-44 animate-pulse rounded-3xl bg-white" />)}</div>
       ) : items.length === 0 ? (
-        <section className="mt-6 rounded-[2rem] border border-stone-200 bg-white p-10 text-center"><h2 className="font-bold">아직 요청한 문제가 없어요</h2><p className="mt-2 text-sm text-(--text-600)">재미있는 문제를 관리자에게 제안해보세요.</p></section>
+        <section className="rounded-[2rem] border border-stone-200 bg-white p-10 text-center"><h2 className="font-bold">아직 요청한 문제가 없어요</h2><p className="mt-2 break-keep text-sm text-(--text-600)">재미있는 문제를 관리자에게 제안해 보세요.</p></section>
       ) : (
-        <div className="mt-6 space-y-4">
+        <div className="space-y-4">
           {items.map((item) => {
             const status = statusInfo[item.status] || statusInfo.pending;
             return (
@@ -59,7 +59,7 @@ function MyQuizRequests() {
           })}
         </div>
       )}
-    </main>
+    </MypageShell>
   );
 }
 

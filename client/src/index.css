@@ -23,3 +23,58 @@ body {
 	color: var(--text-900);
 	font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, sans-serif;
 }
+
+@keyframes poop-pop {
+	0% { transform: scale(1) rotate(0); }
+	35% { transform: scale(0.88, 1.12) rotate(-5deg); }
+	65% { transform: scale(1.12, 0.9) rotate(5deg); }
+	100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes poop-note-in {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes poop-sparkle {
+	0%, 100% { opacity: .3; transform: scale(.7) rotate(0); }
+	50% { opacity: 1; transform: scale(1.2) rotate(35deg); }
+}
+
+@keyframes poop-orbit {
+	to { transform: rotate(360deg); }
+}
+
+@keyframes poop-water {
+	0%, 100% { transform: translateX(-3%) scaleX(1.03); opacity: .55; }
+	50% { transform: translateX(3%) scaleX(1.08); opacity: .9; }
+}
+
+.poop-pop { animation: poop-pop .5s cubic-bezier(.2,.8,.2,1); transform-origin: center bottom; }
+.poop-note { animation: poop-note-in .28s ease-out; }
+.poop-sparkle { animation: poop-sparkle 2.4s ease-in-out infinite; }
+.poop-sparkle-delay { animation: poop-sparkle 2.4s .8s ease-in-out infinite; }
+.poop-orbit { animation: poop-orbit 28s linear infinite; }
+.poop-water { animation: poop-water 3.2s ease-in-out infinite; }
+.toilet-ticket::before,
+.toilet-ticket::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	width: 14px;
+	height: 14px;
+	border-radius: 999px;
+	background: #342019;
+	transform: translateY(-50%);
+}
+.toilet-ticket::before { left: -8px; }
+.toilet-ticket::after { right: -8px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.poop-pop,
+	.poop-note,
+	.poop-sparkle,
+	.poop-sparkle-delay,
+	.poop-orbit,
+	.poop-water { animation: none; }
+}

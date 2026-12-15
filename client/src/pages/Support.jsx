@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Button from "../components/Button";
+import { MypageShell, MypageState } from "../components/MypageShell";
 
 function Support() {
   const navigate = useNavigate();
@@ -88,74 +88,39 @@ function Support() {
   };
 
   return (
-    <div className="w-full">
-      <div className="mb-4">
-        <button type="button" onClick={() => navigate("/Quiz")}>
-          <img src="../public/img/arrowLeft.svg" alt="뒤로가기" />
-        </button>
-      </div>
-      <h2 className="text-lg font-semibold mb-4">고객센터</h2>
-      <div className="flex gap-2 mb-6">
-        <Button
-          text="문의 보내기"
-          colorClass={tab === "send" ? "bg-(--brand-600) text-white" : "bg-(--brand-100) text-(--brand-800)"}
-          clickEvent={() => setTab("send")}
-        />
-        <Button
-          text="내가 보낸 문의"
-          colorClass={tab === "history" ? "bg-(--brand-600) text-white" : "bg-(--brand-100) text-(--brand-800)"}
-          clickEvent={() => setTab("history")}
-        />
+    <MypageShell eyebrow="HELP CENTER" title="고객센터" description="서비스 이용 중 궁금한 점을 남겨주세요.">
+      <div className="mb-4 grid grid-cols-2 rounded-2xl bg-stone-200/70 p-1">
+        {[{ key: "send", label: "문의 보내기" }, { key: "history", label: "문의 내역" }].map((item) => (
+          <button key={item.key} type="button" onClick={() => setTab(item.key)} className={`rounded-xl px-3 py-3 text-sm font-bold transition ${tab === item.key ? "bg-white text-(--brand-800) shadow-sm" : "text-stone-500"}`}>{item.label}</button>
+        ))}
       </div>
 
       {tab === "send" && (
-        <div className="flex flex-col gap-3">
-          <textarea
-            className="w-full min-h-35 rounded-md border border-gray-200 p-3 focus:outline-none focus:ring-2 focus:ring-(--brand-200)"
-            placeholder="문의 내용을 입력해주세요"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-          />
-          {error && <p className="text-sm text-red-500">{error}</p>}
-          <Button
-            text={loading ? "전송 중..." : "문의 보내기"}
-            colorClass="bg-(--brand-600) text-white hover:bg-(--brand-700)"
-            clickEvent={submitInquiry}
-            disabled={loading}
-          />
-        </div>
+        <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-[0_18px_45px_-42px_rgba(61,38,31,0.55)] sm:p-7">
+          <label htmlFor="support-message" className="text-sm font-bold text-(--text-900)">문의 내용</label>
+          <p className="mt-1 text-xs text-(--text-600)">확인이 필요한 내용을 자세히 작성해 주세요.</p>
+          <textarea id="support-message" className="mt-4 min-h-44 w-full resize-y rounded-2xl border border-stone-200 bg-stone-50 p-4 text-sm leading-6 outline-none transition placeholder:text-stone-400 focus:border-(--brand-400) focus:bg-white focus:ring-4 focus:ring-(--brand-100)" placeholder="문의 내용을 입력해 주세요." value={message} onChange={(e) => setMessage(e.target.value)} />
+          <div className="mt-2 flex items-center justify-between gap-3"><span className="text-xs text-red-500">{error}</span><span className="shrink-0 text-xs text-stone-400">{message.length}자</span></div>
+          <button type="button" onClick={submitInquiry} disabled={loading} className="mt-5 w-full rounded-2xl bg-(--brand-600) px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-(--brand-200) transition hover:-translate-y-0.5 hover:bg-(--brand-700) disabled:cursor-not-allowed disabled:opacity-50">{loading ? "전송 중..." : "문의 보내기"}</button>
+        </section>
       )}
 
       {tab === "history" && (
-        <div className="flex flex-col gap-4">
-          {listLoading ? (
-            <p className="text-sm text-(--text-600)">불러오는 중...</p>
-          ) : items.length === 0 ? (
-            <p className="text-sm text-(--text-600)">보낸 문의가 없습니다.</p>
-          ) : (
-            items.map((item) => (
-              <div
-                key={item.id}
-                className="rounded-lg border border-(--brand-100) p-3"
-              >
-                <div className="text-xs text-(--text-600) mb-2">
-                  {new Date(item.created_at).toLocaleString()}
-                </div>
-                <p className="text-sm text-(--text-900) whitespace-pre-line">{item.message}</p>
-                <div className="mt-3 rounded-md bg-(--surface-2) p-2">
-                  <div className="text-xs text-(--text-600) mb-1">답변</div>
-                  {item.reply ? (
-                    <p className="text-sm text-(--text-900) whitespace-pre-line">{item.reply}</p>
-                  ) : (
-                    <p className="text-sm text-(--text-600)">답변 대기 중입니다.</p>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+        <MypageState loading={listLoading} emptyTitle="아직 보낸 문의가 없어요" emptyDescription="궁금한 점이 있다면 문의를 남겨주세요.">
+          {!listLoading && items.length > 0 ? (
+            <div className="space-y-3">
+              {items.map((item) => (
+                <article key={item.id} className="rounded-3xl border border-stone-200 bg-white p-5 shadow-[0_18px_45px_-42px_rgba(61,38,31,0.55)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-stone-400">{new Date(item.created_at).toLocaleString("ko-KR")}</span><span className={`rounded-full px-3 py-1 text-[11px] font-bold ${item.reply ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{item.reply ? "답변 완료" : "답변 대기"}</span></div>
+                  <p className="mt-4 whitespace-pre-line break-keep text-sm leading-7 text-(--text-900)">{item.message}</p>
+                  <div className="mt-4 rounded-2xl bg-(--brand-50) p-4"><p className="text-[11px] font-bold tracking-wider text-(--brand-600)">ANSWER</p><p className="mt-2 whitespace-pre-line break-keep text-sm leading-6 text-(--text-600)">{item.reply || "답변을 준비하고 있습니다."}</p></div>
+                </article>
+              ))}
+            </div>
+          ) : null}
+        </MypageState>
       )}
-    </div>
+    </MypageShell>
   );
 }
 
