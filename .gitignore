@@ -7,6 +7,7 @@ server/node_modules/
 
 # Environment files
 server/.env
+client/.env
 server/package-lock.json
 client/src/.env
 client/package-lock.json

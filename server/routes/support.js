@@ -5,7 +5,8 @@ import { requireAdmin } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-const adminEmail = process.env.SUPPORT_ADMIN_EMAIL || "yunw0117@gmail.com";
+const getAdminEmail = () =>
+  process.env.SUPPORT_ADMIN_EMAIL || process.env.ADMIN_EMAIL || process.env.EMAIL_ID;
 
 const transporter = nodemailer.createTransport({
   service: "Gmail",
@@ -40,7 +41,7 @@ router.post("/", requireLogin, async (req, res) => {
     try {
       await transporter.sendMail({
         from: process.env.EMAIL_ID,
-        to: adminEmail,
+        to: getAdminEmail(),
         subject: `[문의] ${user.user_nick} (${user.user_id})`,
         text: `사용자 아이디: ${user.user_id}\n닉네임: ${user.user_nick}\n이메일: ${user.user_email || ""}\n\n문의 내용:\n${message.trim()}`,
       });
