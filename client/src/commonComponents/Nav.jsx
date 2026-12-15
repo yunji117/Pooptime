@@ -8,9 +8,9 @@ function Nav() {
   // Ref로 dom 찾는 방법 처음은 null > 이후 랜더링 되면 ref={navRef}를 가진 요소를 찾아줌
   const navRef = useRef(null);
 
-  const showNav = (event) => {
-    event.stopPropagation(); // 이벤트가 전파되는것을 방지하는 코드 // 이게 없으면 navRef 이 요소 외의 것들을 클릭하면 navRef이 요소는 닫히게 되어있는데
-    setBtnClick(true);
+  const toggleNav = (event) => {
+    event.stopPropagation();
+    setBtnClick((current) => !current);
   };
 
   const closeNav = () => {
@@ -36,10 +36,9 @@ function Nav() {
   }, []);
 
   return (
-    <div className="fixed bottom-0 left-0 z-40 w-full rounded-t-2xl flex items-center justify-center">
-      <NavButton onClick={showNav} />
+    <div ref={navRef} className="pointer-events-none fixed bottom-0 left-0 z-40 flex w-full items-center justify-center">
+      <NavButton onClick={toggleNav} isOpen={btnClick} />
       <NavDiv
-        navRef={navRef}
         btnClick={btnClick}
         closeNav={closeNav}
       ></NavDiv>
