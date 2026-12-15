@@ -1,5 +1,8 @@
 import bcrypt from "../server/node_modules/bcryptjs/index.js";
+import dotenv from "../server/node_modules/dotenv/lib/main.js";
 import pg from "../server/node_modules/pg/lib/index.js";
+
+dotenv.config({ path: new URL("../server/.env", import.meta.url) });
 
 const dbUrl = process.env.DB_URL;
 
@@ -15,9 +18,13 @@ const pool = new pg.Pool({
 });
 
 const adminUserId = process.env.ADMIN_USER_ID || "admin";
-const adminPassword = process.env.ADMIN_PASSWORD || "Admin!1234";
+const adminPassword = process.env.ADMIN_PASSWORD;
 const adminEmail = process.env.ADMIN_EMAIL || "admin@pooptime.com";
 const adminNick = process.env.ADMIN_NICK || "관리자";
+
+if (!adminPassword) {
+	throw new Error("ADMIN_PASSWORD 환경변수가 필요합니다.");
+}
 
 const seedAdmin = async () => {
 	try {

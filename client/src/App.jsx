@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Navigate, Routes, Route } from "react-router-dom";
 import Community from "./pages/Community.jsx";
 import CommunityDetail from "./pages/CommunityDetail.jsx";
 import Home from "./pages/Home.jsx";
@@ -16,7 +16,6 @@ import Write from "./pages/Write.jsx";
 import RegisterMain from "./pages/RegisterMain.jsx";
 import Support from "./pages/Support.jsx";
 import AdminSupport from "./pages/AdminSupport.jsx";
-import AdminLogin from "./pages/AdminLogin.jsx";
 import AdminQuiz from "./pages/AdminQuiz.jsx";
 import { LoginProvider } from "./context/loginContext.jsx";
 
@@ -48,7 +47,7 @@ function App() {
               <Route path="/Mypage/favorite" element={<MyFavorite />} />
               <Route path="/Mypage/recommend" element={<MyRecommend />} />
               <Route path="/Mypage/support" element={<Support />} />
-              <Route path="/Admin/login" element={<AdminLogin />} />
+              <Route path="/Admin/login" element={<Navigate to="/" replace />} />
               <Route path="/Admin/support" element={<AdminSupport />} />
               <Route path="/Admin/quiz" element={<AdminQuiz />} />
               <Route path="/Register" element={<RegisterMain />} />

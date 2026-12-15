@@ -49,7 +49,9 @@ CREATE TABLE IF NOT EXISTS horror (
 CREATE TABLE IF NOT EXISTS common_sense (
   id SERIAL PRIMARY KEY,
   question TEXT NOT NULL,
-  answer TEXT NOT NULL
+  answer TEXT NOT NULL,
+  difficulty VARCHAR(10) NOT NULL DEFAULT 'easy'
+    CHECK (difficulty IN ('easy', 'medium', 'hard'))
 );
 
 CREATE TABLE IF NOT EXISTS user_correct_quiz (

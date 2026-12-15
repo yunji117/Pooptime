@@ -45,8 +45,8 @@ function LoginInput({ autoLogin }) {
         sessionStorage.setItem("is_admin", String(result.user.is_admin));
       }
       // 성공하면 퀴즈로 이동
-      navigate("/quiz");
       loginHandle();
+      navigate(result.user.is_admin ? "/Admin/quiz" : "/Quiz");
     } else {
       setText(result.message);
     }
