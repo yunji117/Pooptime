@@ -1,7 +1,11 @@
 import bcrypt from "../server/node_modules/bcryptjs/index.js";
 import pg from "../server/node_modules/pg/lib/index.js";
 
-const dbUrl = process.env.DB_URL || "postgresql://postgres.kflocdxfthkzghxazfsl:$%40%21yun84260@aws-1-ap-south-1.pooler.supabase.com:5432/postgres";
+const dbUrl = process.env.DB_URL;
+
+if (!dbUrl) {
+	throw new Error("DB_URL 환경변수가 필요합니다.");
+}
 
 const pool = new pg.Pool({
   connectionString: dbUrl,

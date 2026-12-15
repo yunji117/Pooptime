@@ -1,15 +1,50 @@
 import express from "express";
+import { readFileSync } from "node:fs";
 import pool from "../config/database.js";
 import { requireAdmin } from "../middleware/authMiddleware.js";
 const router = express.Router();
+const fallbackQuiz = JSON.parse(
+  readFileSync(new URL("./quiz.json", import.meta.url), "utf8")
+);
+let quizCache = fallbackQuiz;
+let quizCacheSource = "fallback";
+let refreshPromise = null;
+let nextRefreshAt = 0;
 
-router.get("/", async (req, res) => {
+const refreshQuizCache = () => {
+  if (refreshPromise || Date.now() < nextRefreshAt) return;
+
+  nextRefreshAt = Date.now() + 30_000;
+  refreshPromise = pool.query("SELECT * FROM quiz ORDER BY id")
+    .then((result) => {
+      if (result.rows.length > 0) {
+        quizCache = result.rows;
+        quizCacheSource = "database";
+      }
+    })
+    .catch((error) => {
+      console.error("Quiz DB refresh failed; keeping fallback data.", error.message);
+    })
+    .finally(() => {
+      refreshPromise = null;
+    });
+};
+
+router.get("/", (req, res) => {
+  refreshQuizCache();
+  res.set("X-Data-Source", quizCacheSource);
+  return res.json(quizCache);
+});
+
+router.get("/database", async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM quiz");
+    const result = await pool.query("SELECT * FROM quiz ORDER BY id");
     res.json(result.rows);
 
   } catch (error) {
-    console.error(error);
+    console.error("퀴즈 DB 조회 실패, 기본 데이터를 반환합니다.", error.message);
+    res.set("X-Data-Source", "fallback");
+    return res.json(fallbackQuiz);
   }
 });
 

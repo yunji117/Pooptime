@@ -1,14 +1,49 @@
 import express from "express";
+import { readFileSync } from "node:fs";
 import pool from "../config/database.js";
 import { requireAdmin } from "../middleware/authMiddleware.js";
 const router = express.Router();
+const fallbackHorror = JSON.parse(
+  readFileSync(new URL("./horror.json", import.meta.url), "utf8")
+);
+let horrorCache = fallbackHorror;
+let horrorCacheSource = "fallback";
+let refreshPromise = null;
+let nextRefreshAt = 0;
 
-router.get("/", async (req, res) => {
+const refreshHorrorCache = () => {
+  if (refreshPromise || Date.now() < nextRefreshAt) return;
+
+  nextRefreshAt = Date.now() + 30_000;
+  refreshPromise = pool.query("SELECT * FROM horror ORDER BY id")
+    .then((result) => {
+      if (result.rows.length > 0) {
+        horrorCache = result.rows;
+        horrorCacheSource = "database";
+      }
+    })
+    .catch((error) => {
+      console.error("Horror DB refresh failed; keeping fallback data.", error.message);
+    })
+    .finally(() => {
+      refreshPromise = null;
+    });
+};
+
+router.get("/", (req, res) => {
+  refreshHorrorCache();
+  res.set("X-Data-Source", horrorCacheSource);
+  return res.json(horrorCache);
+});
+
+router.get("/database", async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM horror");
+    const result = await pool.query("SELECT * FROM horror ORDER BY id");
     res.json(result.rows);
   } catch (error) {
-    console.error(error);
+    console.error("괴담 DB 조회 실패, 기본 데이터를 반환합니다.", error.message);
+    res.set("X-Data-Source", "fallback");
+    return res.json(fallbackHorror);
   }
 });
 
