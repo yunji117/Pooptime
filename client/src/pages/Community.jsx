@@ -22,7 +22,7 @@ export default function Community() {
 
   useEffect(() => {
     let isMounted = true;
-    fetch("http://localhost:8080/community/post")
+    fetch("/api/community/post")
       .then((response) => {
         if (!response.ok) throw new Error("load failed");
         return response.json();

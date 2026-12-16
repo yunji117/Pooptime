@@ -13,7 +13,7 @@ function AdminSupport() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("http://localhost:8080/support/admin", {
+      const response = await fetch("/api/support/admin", {
         credentials: "include",
       });
 
@@ -55,7 +55,7 @@ function AdminSupport() {
 
     setError("");
     try {
-      const response = await fetch(`http://localhost:8080/support/${id}/reply`, {
+      const response = await fetch(`/api/support/${id}/reply`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

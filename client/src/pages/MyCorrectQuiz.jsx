@@ -16,7 +16,7 @@ function MyCorrectQuiz() {
   useEffect(() => {
     const fetchCorrect = async () => {
       try {
-        const response = await fetch("http://localhost:8080/quiz/correct", {
+        const response = await fetch("/api/quiz/correct", {
           credentials: "include",
         });
 

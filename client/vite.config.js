@@ -9,5 +9,12 @@ export default defineConfig({
   ],
   server: {
     port: 3030, // 원하는 포트 번호로 변경
+    proxy: {
+      "/api": {
+        target: "http://localhost:8080",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ""),
+      },
+    },
   },
 });

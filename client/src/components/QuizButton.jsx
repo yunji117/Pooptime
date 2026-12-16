@@ -105,7 +105,7 @@ function QuizButton({ nextBtn, prevBtn, data, category = 'quiz', isFirst = false
     if (isCorrect) {
       clearInput()
       setIsAnswer(false)
-      fetch("http://localhost:8080/quiz/correct", {
+      fetch("/api/quiz/correct", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

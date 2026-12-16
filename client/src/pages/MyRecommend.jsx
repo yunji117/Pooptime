@@ -9,7 +9,7 @@ function MyRecommend() {
 
   const fetchRecommends = async () => {
     try {
-      const response = await fetch("http://localhost:8080/community/user/recommends", {
+      const response = await fetch("/api/community/user/recommends", {
         credentials: "include",
       });
 
@@ -35,7 +35,7 @@ function MyRecommend() {
 
   const removeItem = async (id, boardId) => {
     try {
-      await fetch(`http://localhost:8080/community/recommend/${boardId}`, {
+      await fetch(`/api/community/recommend/${boardId}`, {
         method: "DELETE",
         credentials: "include",
       });

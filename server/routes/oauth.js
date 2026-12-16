@@ -2,11 +2,12 @@ import crypto from "crypto";
 import express from "express";
 import * as bcrypt from "bcryptjs";
 import pool from "../config/database.js";
+import { getApiOrigin, getPublicOrigin } from "../config/appUrl.js";
 
 const router = express.Router();
 
-const clientUrl = () => process.env.CLIENT_URL || "http://localhost:3030";
-const serverUrl = () => process.env.SERVER_URL || "http://localhost:8080";
+const clientUrl = getPublicOrigin;
+const serverUrl = getApiOrigin;
 
 const providers = {
   google: {

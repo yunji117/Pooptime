@@ -37,7 +37,7 @@ function AllCategory() {
 
     setIsLoading(true);
     setError("");
-    fetch(`http://localhost:8080/${category}`, { signal: controller.signal })
+    fetch(`/api/${category}`, { signal: controller.signal })
       .then((res) => {
         if (!res.ok) {
           throw new Error(`퀴즈를 불러오지 못했습니다. (${res.status})`);

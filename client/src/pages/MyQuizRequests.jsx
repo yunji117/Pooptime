@@ -19,7 +19,7 @@ function MyQuizRequests() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:8080/quiz-requests/my", { credentials: "include" })
+    fetch("/api/quiz-requests/my", { credentials: "include" })
       .then(async (response) => {
         const result = await response.json();
         if (response.status === 401) { navigate("/"); return null; }

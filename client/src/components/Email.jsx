@@ -56,7 +56,7 @@ function Email({ nextHandle }) {
       return;
     }
     try {
-      const response = await fetch("http://localhost:8080/email/verify", {
+      const response = await fetch("/api/email/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

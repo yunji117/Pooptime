@@ -9,7 +9,7 @@ function EasyLogin(){
   const startLogin = async (provider) => {
     setLocalError("");
     try {
-      const response = await fetch(`http://localhost:8080/oauth/status/${provider}`, {
+      const response = await fetch(`/api/oauth/status/${provider}`, {
         credentials: "include",
       });
       const result = await response.json();
@@ -17,7 +17,7 @@ function EasyLogin(){
         setLocalError(result.message || "로그인 설정이 필요합니다.");
         return;
       }
-      window.location.assign(`http://localhost:8080/oauth/${provider}`);
+      window.location.assign(`/api/oauth/${provider}`);
     } catch (requestError) {
       console.error(requestError);
       setLocalError("백엔드 서버를 다시 실행한 뒤 시도해 주세요.");

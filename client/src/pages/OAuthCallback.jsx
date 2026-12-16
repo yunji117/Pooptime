@@ -10,7 +10,7 @@ function OAuthCallback() {
   useEffect(() => {
     const finishLogin = async () => {
       try {
-        const response = await fetch("http://localhost:8080/auth/check", {
+        const response = await fetch("/api/auth/check", {
           credentials: "include",
         });
         const result = await response.json();

@@ -40,7 +40,7 @@ function QuizRequest() {
 
     setSubmitting(true);
     try {
-      const response = await fetch("http://localhost:8080/quiz-requests", {
+      const response = await fetch("/api/quiz-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

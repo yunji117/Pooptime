@@ -14,7 +14,7 @@ function AdminLogin() {
   const login = async () => {
     setError("");
     try {
-      const response = await fetch("http://localhost:8080/login/admin", {
+      const response = await fetch("/api/login/admin", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

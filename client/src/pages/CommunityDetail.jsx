@@ -32,7 +32,7 @@ function CommunityDetail() {
 
   useEffect(() => {
     setIsLoading(true);
-    fetch(`http://localhost:8080/community/post/${board_id}`)
+    fetch(`/api/community/post/${board_id}`)
       .then((response) => {
         if (!response.ok) throw new Error("load failed");
         return response.json();
@@ -45,9 +45,9 @@ function CommunityDetail() {
   useEffect(() => {
     if (!data.board_id) return;
     Promise.all([
-      fetch(`http://localhost:8080/community/${data.board_id}/recommend-count`),
-      fetch(`http://localhost:8080/community/${data.board_id}/recommend-status`, { credentials: "include" }),
-      fetch(`http://localhost:8080/community/${data.board_id}/favorite-status`, { credentials: "include" }),
+      fetch(`/api/community/${data.board_id}/recommend-count`),
+      fetch(`/api/community/${data.board_id}/recommend-status`, { credentials: "include" }),
+      fetch(`/api/community/${data.board_id}/favorite-status`, { credentials: "include" }),
     ])
       .then(([count, status, favorite]) => Promise.all([count.json(), status.json(), favorite.json()]))
       .then(([countData, statusData, favoriteData]) => {
@@ -60,12 +60,12 @@ function CommunityDetail() {
 
   useEffect(() => {
     if (!data.board_id) return;
-    fetch(`http://localhost:8080/comment/${data.board_id}`, { credentials: "include" })
+    fetch(`/api/comment/${data.board_id}`, { credentials: "include" })
       .then((response) => response.json())
       .then((items) => setComments(Array.isArray(items) ? items : []))
       .catch(console.error);
 
-    fetch("http://localhost:8080/community/view", {
+    fetch("/api/community/view", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -75,7 +75,7 @@ function CommunityDetail() {
 
   const deletePost = async (event) => {
     event.preventDefault();
-    const response = await fetch(`http://localhost:8080/community/delete/${data.board_id}`, { method: "DELETE" });
+    const response = await fetch(`/api/community/delete/${data.board_id}`, { method: "DELETE" });
     if (response.ok) {
       alert("게시글을 삭제했어요.");
       navigate("/community");
@@ -89,8 +89,8 @@ function CommunityDetail() {
     try {
       const response = await fetch(
         isRecommended
-          ? `http://localhost:8080/community/recommend/${data.board_id}`
-          : "http://localhost:8080/community/recommend",
+          ? `/api/community/recommend/${data.board_id}`
+          : "/api/community/recommend",
         {
           method: isRecommended ? "DELETE" : "POST",
           headers: { "Content-Type": "application/json" },
@@ -112,8 +112,8 @@ function CommunityDetail() {
     try {
       const response = await fetch(
         isFavorited
-          ? `http://localhost:8080/community/favorite/${data.board_id}`
-          : "http://localhost:8080/community/favorite",
+          ? `/api/community/favorite/${data.board_id}`
+          : "/api/community/favorite",
         {
           method: isFavorited ? "DELETE" : "POST",
           headers: { "Content-Type": "application/json" },
@@ -129,7 +129,7 @@ function CommunityDetail() {
 
   const commentWrite = async () => {
     if (!content.trim()) return alert("댓글 내용을 입력해주세요.");
-    const response = await fetch("http://localhost:8080/comment/write", {
+    const response = await fetch("/api/comment/write", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -137,7 +137,7 @@ function CommunityDetail() {
     });
     if (!response.ok) return alert("댓글을 등록하지 못했습니다.");
     setContent("");
-    const refreshed = await fetch(`http://localhost:8080/comment/${data.board_id}`, { credentials: "include" });
+    const refreshed = await fetch(`/api/comment/${data.board_id}`, { credentials: "include" });
     setComments(await refreshed.json());
   };
 

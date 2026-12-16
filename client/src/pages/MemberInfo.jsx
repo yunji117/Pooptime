@@ -25,7 +25,7 @@ function MemberInfo() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const response = await fetch("http://localhost:8080/auth/profile", {
+        const response = await fetch("/api/auth/profile", {
           credentials: "include",
         });
 

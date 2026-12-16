@@ -8,9 +8,9 @@ const tabs = [
 ];
 
 const endpoints = {
-  quiz: "http://localhost:8080/quiz",
-  knowledge: "http://localhost:8080/knowledge",
-  horror: "http://localhost:8080/horror",
+  quiz: "/api/quiz",
+  knowledge: "/api/knowledge",
+  horror: "/api/horror",
 };
 
 const listEndpoints = {

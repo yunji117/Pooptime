@@ -1,5 +1,5 @@
 export const fetchLogin = async (user_id, password) => {
-  const response = await fetch("http://localhost:8080/login", {
+  const response = await fetch("/api/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -12,7 +12,7 @@ export const fetchLogin = async (user_id, password) => {
 }
 
 export const checkUserId = async (user_id) => {
-  const response = await fetch(`http://localhost:8080/register?user_id=${encodeURIComponent(user_id)}`, {
+  const response = await fetch(`/api/register?user_id=${encodeURIComponent(user_id)}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -25,7 +25,7 @@ export const checkUserId = async (user_id) => {
 };
 
 export const verifyEmail = async (email) => {
-  const response = await fetch("http://localhost:8080/email/send", {
+  const response = await fetch("/api/email/send", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -40,7 +40,7 @@ export const verifyEmail = async (email) => {
 }
 
 export const verifyCode = async (email, code) => {
-  const response = await fetch("http://localhost:8080/verifyCode/codeCheck", {
+  const response = await fetch("/api/verifyCode/codeCheck", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -56,7 +56,7 @@ export const verifyCode = async (email, code) => {
 
 
 export const fetchRegister = async (userData) => {
-  const response = await fetch("http://localhost:8080/register", {
+  const response = await fetch("/api/register", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -70,7 +70,7 @@ export const fetchRegister = async (userData) => {
 }
 
 export const checkUserNick = async (user_nick) => {
-  const response = await fetch(`http://localhost:8080/register/check-nick?user_nick=${encodeURIComponent(user_nick)}`, {
+  const response = await fetch(`/api/register/check-nick?user_nick=${encodeURIComponent(user_nick)}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",

@@ -9,7 +9,7 @@ function MyFavorite() {
 
   const fetchFavorites = async () => {
     try {
-      const response = await fetch("http://localhost:8080/community/user/favorites", {
+      const response = await fetch("/api/community/user/favorites", {
         credentials: "include",
       });
 
@@ -35,7 +35,7 @@ function MyFavorite() {
 
   const removeItem = async (id, boardId) => {
     try {
-      await fetch(`http://localhost:8080/community/favorite/${boardId}`, {
+      await fetch(`/api/community/favorite/${boardId}`, {
         method: "DELETE",
         credentials: "include",
       });

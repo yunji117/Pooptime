@@ -2,6 +2,7 @@
 .idea/
 
 # Node.js dependencies
+node_modules/
 client/node_modules/
 server/node_modules/
 
@@ -11,3 +12,6 @@ client/.env
 server/package-lock.json
 client/src/.env
 client/package-lock.json
+
+# Vercel local metadata
+.vercel/

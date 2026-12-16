@@ -9,7 +9,7 @@ function MyViewedContent() {
 
   const fetchViewed = async () => {
     try {
-      const response = await fetch("http://localhost:8080/community/viewed", {
+      const response = await fetch("/api/community/viewed", {
         credentials: "include",
       });
 
@@ -35,7 +35,7 @@ function MyViewedContent() {
 
   const removeItem = async (id) => {
     try {
-      await fetch(`http://localhost:8080/community/viewed/${id}`, {
+      await fetch(`/api/community/viewed/${id}`, {
         method: "DELETE",
         credentials: "include",
       });

@@ -24,7 +24,7 @@ function AdminQuizRequests() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("http://localhost:8080/quiz-requests/admin", { credentials: "include" });
+      const response = await fetch("/api/quiz-requests/admin", { credentials: "include" });
       const result = await response.json();
       if (response.status === 401 || response.status === 403) { navigate("/"); return; }
       if (!response.ok) throw new Error(result.message);
@@ -44,7 +44,7 @@ function AdminQuizRequests() {
     setWorkingId(item.id);
     setError("");
     try {
-      const response = await fetch(`http://localhost:8080/quiz-requests/admin/${item.id}/status`, {
+      const response = await fetch(`/api/quiz-requests/admin/${item.id}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -63,7 +63,7 @@ function AdminQuizRequests() {
     setWorkingId(item.id);
     setError("");
     try {
-      const response = await fetch(`http://localhost:8080/quiz-requests/admin/${item.id}/register`, { method: "POST", credentials: "include" });
+      const response = await fetch(`/api/quiz-requests/admin/${item.id}/register`, { method: "POST", credentials: "include" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message);
       await fetchItems();

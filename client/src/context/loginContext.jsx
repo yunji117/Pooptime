@@ -8,7 +8,7 @@ export const LoginProvider = ({ children }) => {
   const [isLogin, setIsLogin] = useState(false);
 
   useEffect(()=>{
-    fetch("http://localhost:8080/auth/check",{
+    fetch("/api/auth/check",{
       credentials:"include",
     })
     .then((response) => {

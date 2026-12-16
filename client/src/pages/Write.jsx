@@ -22,7 +22,7 @@ function Write() {
     if (!data.title?.trim()) return alert("제목을 입력해주세요.");
     if (!data.content?.replace(/<[^>]*>/g, "").trim()) return alert("내용을 입력해주세요.");
     //fetch
-    const response = await fetch("http://localhost:8080/community/write", {
+    const response = await fetch("/api/community/write", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -50,7 +50,7 @@ function Write() {
 
     //fetch
     const response = await fetch(
-      `http://localhost:8080/community/update/${data.board_id}`,
+      `/api/community/update/${data.board_id}`,
       {
         method: "PUT",
         headers: {

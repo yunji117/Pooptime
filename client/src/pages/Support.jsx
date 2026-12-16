@@ -22,7 +22,7 @@ function Support() {
   const fetchMyInquiries = async () => {
     setListLoading(true);
     try {
-      const response = await fetch("http://localhost:8080/support/my", {
+      const response = await fetch("/api/support/my", {
         credentials: "include",
       });
 
@@ -58,7 +58,7 @@ function Support() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:8080/support", {
+      const response = await fetch("/api/support", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
