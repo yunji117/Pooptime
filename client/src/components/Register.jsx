@@ -1,6 +1,6 @@
 import Input from "../components/Input.jsx";
 import { useEffect, useState } from "react";
-import { userRegister } from "../context/registerContext.jsx";
+import { userRegister } from "../context/RegisterContext.jsx";
 import { checkUserId } from "../api/fectchApi.js";
 
 function Register({ nextHandle }) {
