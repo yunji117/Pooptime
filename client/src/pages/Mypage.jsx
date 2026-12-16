@@ -9,6 +9,7 @@ const mainMenus = [
 ];
 
 const activityMenus = [
+  { path: "/Mypage/posts", icon: "✎", label: "내가 쓴 글", description: "커뮤니티에 작성한 글을 관리해요" },
   { path: "/Mypage/viewed", icon: "◷", label: "최근 본 콘텐츠", description: "최근 열람한 게시물을 모아봤어요" },
   { path: "/Mypage/favorite", icon: "♡", label: "즐겨찾기", description: "저장해 둔 콘텐츠를 확인해요" },
   { path: "/Mypage/recommend", icon: "↑", label: "추천한 콘텐츠", description: "내가 추천한 게시물을 확인해요" },

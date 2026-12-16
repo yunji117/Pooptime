@@ -9,6 +9,7 @@ import Mypage from "./pages/Mypage.jsx";
 import MemberInfo from "./pages/MemberInfo.jsx";
 import MyCorrectQuiz from "./pages/MyCorrectQuiz.jsx";
 import MyViewedContent from "./pages/MyViewedContent.jsx";
+import MyPosts from "./pages/MyPosts.jsx";
 import MyFavorite from "./pages/MyFavorite.jsx";
 import MyRecommend from "./pages/MyRecommend.jsx";
 import Layout from "./layout/Layout.jsx";
@@ -50,6 +51,7 @@ function App() {
               <Route path="/Mypage/info" element={<MemberInfo />} />
               <Route path="/Mypage/correct" element={<MyCorrectQuiz />} />
               <Route path="/Mypage/viewed" element={<MyViewedContent />} />
+              <Route path="/Mypage/posts" element={<MyPosts />} />
               <Route path="/Mypage/favorite" element={<MyFavorite />} />
               <Route path="/Mypage/recommend" element={<MyRecommend />} />
               <Route path="/Mypage/support" element={<Support />} />

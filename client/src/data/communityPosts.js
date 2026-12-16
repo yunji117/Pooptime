@@ -50,3 +50,12 @@ export const prefetchCommunityPosts = () => {
   const isFresh = memoryCache && Date.now() - memoryCache.savedAt < CACHE_MAX_AGE;
   return isFresh ? Promise.resolve(memoryCache.posts) : fetchCommunityPosts();
 };
+
+export const invalidateCommunityPosts = () => {
+  memoryCache = null;
+  try {
+    localStorage.removeItem(CACHE_KEY);
+  } catch {
+    // 브라우저 저장소를 사용할 수 없어도 다음 요청에서 다시 조회합니다.
+  }
+};
