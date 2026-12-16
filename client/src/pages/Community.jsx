@@ -11,6 +11,29 @@ const formatPostDate = (value) => {
   return new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" }).format(date);
 };
 
+const PostRow = ({ post, preview = false }) => {
+  const content = (
+    <>
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--brand-100) text-sm font-black text-(--brand-700)">{(post.nickname || "익").slice(0, 1)}</div>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-[0.95rem] font-bold tracking-[-0.02em] text-(--text-900) group-hover:text-(--brand-700)">{post.title}</h3>
+        <div className="mt-1.5 flex items-center gap-2 text-xs text-stone-400"><span className="max-w-28 truncate">{post.nickname || "익명"}</span><span className="h-0.5 w-0.5 rounded-full bg-stone-300" /><time>{formatPostDate(post.date)}</time></div>
+      </div>
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-stone-300 transition group-hover:translate-x-0.5 group-hover:stroke-(--brand-600)" strokeWidth="2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </>
+  );
+
+  if (preview) {
+    return <div className="flex items-center gap-4 px-6 py-5 sm:px-8" aria-hidden="true">{content}</div>;
+  }
+
+  return (
+    <Link to={`/Community/CommunityDetail/${post.board_id}`} className="group flex items-center gap-4 rounded-2xl px-3 py-4 transition hover:bg-(--brand-50) sm:px-4 sm:py-5" state={post.nickname}>
+      {content}
+    </Link>
+  );
+};
+
 export default function Community() {
   const [posts, setPosts] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -52,6 +75,9 @@ export default function Community() {
   const totalPages = Math.max(1, Math.ceil(filteredPosts.length / POSTS_PER_PAGE));
   const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
   const visiblePosts = filteredPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
+  const displayPosts = isLogin ? visiblePosts : filteredPosts.slice(0, 3);
+  const hiddenPreviewPosts = isLogin ? [] : filteredPosts.slice(3, 5);
+  const hiddenPostCount = Math.max(0, filteredPosts.length - 3);
 
   useEffect(() => { setCurrentPage(1); }, [searchValue]);
   useEffect(() => {
@@ -101,24 +127,33 @@ export default function Community() {
           </div>
         ) : error ? (
           <div className="px-6 py-16 text-center"><div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-(--brand-50) text-xl">!</div><p className="text-sm font-semibold text-(--text-600)">{error}</p></div>
-        ) : visiblePosts.length > 0 ? (
-          <div className="divide-y divide-stone-100 px-3 sm:px-4">
-            {visiblePosts.map((post) => (
-              <Link to={`/Community/CommunityDetail/${post.board_id}`} key={post.board_id} className="group flex items-center gap-4 rounded-2xl px-3 py-4 transition hover:bg-(--brand-50) sm:px-4 sm:py-5" state={post.nickname}>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--brand-100) text-sm font-black text-(--brand-700)">{(post.nickname || "익").slice(0, 1)}</div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-[0.95rem] font-bold tracking-[-0.02em] text-(--text-900) group-hover:text-(--brand-700)">{post.title}</h3>
-                  <div className="mt-1.5 flex items-center gap-2 text-xs text-stone-400"><span className="max-w-28 truncate">{post.nickname || "익명"}</span><span className="h-0.5 w-0.5 rounded-full bg-stone-300" /><time>{formatPostDate(post.date)}</time></div>
+        ) : displayPosts.length > 0 ? (
+          <div>
+            <div className="divide-y divide-stone-100 px-3 sm:px-4">
+              {displayPosts.map((post) => <PostRow post={post} key={post.board_id} />)}
+            </div>
+
+            {hiddenPostCount > 0 && (
+              <div className="relative min-h-52 overflow-hidden border-t border-stone-100">
+                <div className="pointer-events-none divide-y divide-stone-100 opacity-35 blur-[2px] select-none">
+                  {hiddenPreviewPosts.map((post) => <PostRow post={post} key={post.board_id} preview />)}
                 </div>
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-stone-300 transition group-hover:translate-x-0.5 group-hover:stroke-(--brand-600)" strokeWidth="2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </Link>
-            ))}
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-white/35 via-white/90 to-white px-6 text-center backdrop-blur-[1px]">
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-(--brand-200) bg-(--brand-50) text-(--brand-700) shadow-sm">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.8"><rect x="5" y="10" width="14" height="10" rx="3" /><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" strokeLinecap="round" /></svg>
+                  </div>
+                  <p className="text-base font-black tracking-[-0.02em] text-(--text-900)">더 많은 이야기가 기다리고 있어요</p>
+                  <p className="mt-1.5 text-xs leading-5 text-(--text-600)">로그인하면 가려진 {hiddenPostCount}개의 글을 모두 볼 수 있어요.</p>
+                  <button type="button" onClick={() => navigate("/login")} className="mt-4 rounded-full bg-(--brand-700) px-5 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(114,72,53,0.18)] transition hover:-translate-y-0.5 hover:bg-(--brand-800)">로그인하고 전체 글 보기</button>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="px-6 py-16 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-stone-100 text-2xl">💬</div><p className="font-bold text-(--text-900)">{searchValue ? "검색 결과가 없어요" : "아직 게시글이 없어요"}</p><p className="mt-2 text-sm text-(--text-600)">{searchValue ? "다른 검색어로 찾아보세요." : "첫 번째 이야기를 남겨보세요."}</p></div>
         )}
 
-        {totalPages > 1 && !isLoading && !error && (
+        {isLogin && totalPages > 1 && !isLoading && !error && (
           <nav className="flex items-center justify-center gap-1 border-t border-stone-100 px-4 py-4" aria-label="커뮤니티 페이지">
             <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={currentPage === 1} className="rounded-full p-2 text-(--text-600) hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-30" aria-label="이전 페이지"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="2"><path d="m15 5-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
             {Array.from({ length: totalPages }, (_, index) => index + 1).filter((page) => Math.abs(page - currentPage) <= 2 || page === 1 || page === totalPages).map((page, index, pages) => (
@@ -131,7 +166,7 @@ export default function Community() {
           </nav>
         )}
       </div>
-      {!isLogin && <p className="mt-5 text-center text-xs leading-5 text-stone-400">로그인하면 글과 댓글을 남길 수 있어요.</p>}
+      {!isLogin && <p className="mt-5 text-center text-xs leading-5 text-stone-400">로그인하면 전체 글을 보고 직접 이야기도 남길 수 있어요.</p>}
     </section>
   );
 }
