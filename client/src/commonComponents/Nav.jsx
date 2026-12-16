@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 
 import NavButton from "../components/NavButton";
 import NavDiv from "../components/NavDiv";
+import { prefetchCommunityPosts } from "../data/communityPosts";
 
 function Nav() {
   const [btnClick, setBtnClick] = useState(false);
@@ -19,6 +20,8 @@ function Nav() {
 
   // 화면의 다른 곳을 클릭하면 Nav를 닫음
   useEffect(() => {
+    prefetchCommunityPosts().catch(() => {});
+
     const handleClickOutside = (event) => {
       // navRef.current = ref={navRef}를 가진 요소를 찾아줌
       // navRef.current.contains(event.target) = 클릭한 곳이 navRef 영역 안에 포함되는지 체크함

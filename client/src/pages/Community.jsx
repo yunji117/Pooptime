@@ -1,6 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LoginContext } from "../context/loginContext";
+import { fetchCommunityPosts, getCachedCommunityPosts } from "../data/communityPosts";
 
 const POSTS_PER_PAGE = 6;
 
@@ -39,9 +40,10 @@ const PostRow = ({ post, locked = false, onLockedClick }) => {
 };
 
 export default function Community() {
-  const [posts, setPosts] = useState([]);
+  const cachedPosts = getCachedCommunityPosts();
+  const [posts, setPosts] = useState(cachedPosts || []);
   const [currentPage, setCurrentPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!cachedPosts);
   const [error, setError] = useState("");
   const [searchValue, setSearchValue] = useState("");
   const [loginPromptPost, setLoginPromptPost] = useState(null);
@@ -50,13 +52,12 @@ export default function Community() {
 
   useEffect(() => {
     let isMounted = true;
-    fetch("/api/community/post")
-      .then((response) => {
-        if (!response.ok) throw new Error("load failed");
-        return response.json();
-      })
+    fetchCommunityPosts()
       .then((community) => {
-        if (isMounted) setPosts(Array.isArray(community) ? community : []);
+        if (isMounted) {
+          setPosts(community);
+          setError("");
+        }
       })
       .catch(() => {
         if (isMounted) setError("게시글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
@@ -137,7 +138,7 @@ export default function Community() {
           <span className="text-xs font-semibold text-stone-400">{filteredPosts.length}개의 글</span>
         </div>
 
-        {isLoading || !isAuthReady ? (
+        {isLoading ? (
           <div className="space-y-1 p-3" aria-label="게시글을 불러오는 중">
             {[0, 1, 2, 3].map((item) => (
               <div key={item} className="animate-pulse rounded-2xl px-3 py-4"><div className="mb-3 h-4 w-2/3 rounded bg-stone-100" /><div className="h-3 w-1/3 rounded bg-stone-100" /></div>
@@ -158,7 +159,7 @@ export default function Community() {
               ))}
             </div>
 
-            {!isLogin && hiddenPostCount > 0 && (
+            {isAuthReady && !isLogin && hiddenPostCount > 0 && (
               <div className="relative border-t border-stone-100 px-6 pb-8 pt-12 text-center">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-24 h-36 bg-gradient-to-b from-transparent via-white/75 to-white" />
                 <div className="relative flex flex-col items-center">

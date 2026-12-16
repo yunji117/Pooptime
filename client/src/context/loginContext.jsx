@@ -5,7 +5,7 @@ export const LoginContext = createContext();
 
 export const LoginProvider = ({ children }) => {
   const navigate = useNavigate();
-  const [isLogin, setIsLogin] = useState(false);
+  const [isLogin, setIsLogin] = useState(() => Boolean(sessionStorage.getItem("id")));
   const [isAuthReady, setIsAuthReady] = useState(false);
 
   useEffect(()=>{
