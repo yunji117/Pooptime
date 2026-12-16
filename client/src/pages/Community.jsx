@@ -11,7 +11,7 @@ const formatPostDate = (value) => {
   return new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" }).format(date);
 };
 
-const PostRow = ({ post, preview = false, locked = false, onLockedClick }) => {
+const PostRow = ({ post, locked = false, onLockedClick }) => {
   const content = (
     <>
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--brand-100) text-sm font-black text-(--brand-700)">{(post.nickname || "익").slice(0, 1)}</div>
@@ -22,10 +22,6 @@ const PostRow = ({ post, preview = false, locked = false, onLockedClick }) => {
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-stone-300 transition group-hover:translate-x-0.5 group-hover:stroke-(--brand-600)" strokeWidth="2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </>
   );
-
-  if (preview) {
-    return <div className="flex items-center gap-4 px-6 py-5 sm:px-8" aria-hidden="true">{content}</div>;
-  }
 
   if (locked) {
     return (
@@ -49,7 +45,7 @@ export default function Community() {
   const [error, setError] = useState("");
   const [searchValue, setSearchValue] = useState("");
   const [loginPromptPost, setLoginPromptPost] = useState(null);
-  const { isLogin } = useContext(LoginContext);
+  const { isLogin, isAuthReady } = useContext(LoginContext);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -85,7 +81,6 @@ export default function Community() {
   const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
   const visiblePosts = filteredPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
   const displayPosts = isLogin ? visiblePosts : filteredPosts.slice(0, 3);
-  const hiddenPreviewPosts = isLogin ? [] : filteredPosts.slice(3, 5);
   const hiddenPostCount = Math.max(0, filteredPosts.length - 3);
 
   useEffect(() => { setCurrentPage(1); }, [searchValue]);
@@ -142,7 +137,7 @@ export default function Community() {
           <span className="text-xs font-semibold text-stone-400">{filteredPosts.length}개의 글</span>
         </div>
 
-        {isLoading ? (
+        {isLoading || !isAuthReady ? (
           <div className="space-y-1 p-3" aria-label="게시글을 불러오는 중">
             {[0, 1, 2, 3].map((item) => (
               <div key={item} className="animate-pulse rounded-2xl px-3 py-4"><div className="mb-3 h-4 w-2/3 rounded bg-stone-100" /><div className="h-3 w-1/3 rounded bg-stone-100" /></div>
@@ -163,12 +158,10 @@ export default function Community() {
               ))}
             </div>
 
-            {hiddenPostCount > 0 && (
-              <div className="relative min-h-52 overflow-hidden border-t border-stone-100">
-                <div className="pointer-events-none divide-y divide-stone-100 opacity-35 blur-[2px] select-none">
-                  {hiddenPreviewPosts.map((post) => <PostRow post={post} key={post.board_id} preview />)}
-                </div>
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-white/35 via-white/90 to-white px-6 text-center backdrop-blur-[1px]">
+            {!isLogin && hiddenPostCount > 0 && (
+              <div className="relative border-t border-stone-100 px-6 pb-8 pt-12 text-center">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-24 h-36 bg-gradient-to-b from-transparent via-white/75 to-white" />
+                <div className="relative flex flex-col items-center">
                   <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-(--brand-200) bg-(--brand-50) text-(--brand-700) shadow-sm">
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.8"><rect x="5" y="10" width="14" height="10" rx="3" /><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" strokeLinecap="round" /></svg>
                   </div>
@@ -196,7 +189,7 @@ export default function Community() {
           </nav>
         )}
       </div>
-      {!isLogin && <p className="mt-5 text-center text-xs leading-5 text-stone-400">로그인하면 전체 글을 보고 직접 이야기도 남길 수 있어요.</p>}
+      {isAuthReady && !isLogin && <p className="mt-5 text-center text-xs leading-5 text-stone-400">로그인하면 전체 글을 보고 직접 이야기도 남길 수 있어요.</p>}
 
       {loginPromptPost && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/30 px-6 backdrop-blur-[3px]" role="presentation" onMouseDown={() => setLoginPromptPost(null)}>

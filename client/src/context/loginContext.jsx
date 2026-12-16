@@ -6,6 +6,7 @@ export const LoginContext = createContext();
 export const LoginProvider = ({ children }) => {
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(false);
+  const [isAuthReady, setIsAuthReady] = useState(false);
 
   useEffect(()=>{
     fetch("/api/auth/check",{
@@ -18,6 +19,8 @@ export const LoginProvider = ({ children }) => {
         setIsLogin(false);
       }
     })
+    .catch(() => setIsLogin(false))
+    .finally(() => setIsAuthReady(true))
   },[])
 
   const logoutHandle = () => {
@@ -29,10 +32,11 @@ export const LoginProvider = ({ children }) => {
 
   const loginHandle = () => {
     setIsLogin(true);
+    setIsAuthReady(true);
   }
 
   return (
-    <LoginContext.Provider value={{ isLogin, loginHandle, logoutHandle }}>
+    <LoginContext.Provider value={{ isLogin, isAuthReady, loginHandle, logoutHandle }}>
       {children}
     </LoginContext.Provider>
   )
