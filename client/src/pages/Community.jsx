@@ -1,168 +1,137 @@
-// pages/Community.jsx
+import { useContext, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { LoginContext } from "../context/loginContext";
 
-import { useState, useEffect, useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { LoginContext } from '../context/loginContext';
-import Input from '../components/Input';
+const POSTS_PER_PAGE = 6;
+
+const formatPostDate = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" }).format(date);
+};
+
 export default function Community() {
   const [posts, setPosts] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchValue, setSearchValue] = useState('');
-  const { isLogin } = useContext(LoginContext)
+  const [error, setError] = useState("");
+  const [searchValue, setSearchValue] = useState("");
+  const { isLogin } = useContext(LoginContext);
   const navigate = useNavigate();
 
-
-  const postsPerPage = 6; // 한 페이지당 게시글 수
-
-
-
-  // 게시글 더미데이터
   useEffect(() => {
-    //fetch로 데이터 가져오기
-    fetch('http://localhost:8080/community/post')
-      .then(response => response.json())
-      .then(community => {
-        setPosts(community)
-
-        // ✅ 총 페이지 수 계산 (최소 1페이지는 유지)
-        const calculatedPages = Math.ceil(community.length / postsPerPage);
-        setTotalPages(Math.max(1, calculatedPages));
-        setIsLoading(false);
+    let isMounted = true;
+    fetch("http://localhost:8080/community/post")
+      .then((response) => {
+        if (!response.ok) throw new Error("load failed");
+        return response.json();
       })
+      .then((community) => {
+        if (isMounted) setPosts(Array.isArray(community) ? community : []);
+      })
+      .catch(() => {
+        if (isMounted) setError("게시글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+    return () => { isMounted = false; };
   }, []);
 
-  // 글쓰기 페이지로 이동
-  const goToWritePage = () => {
-    navigate('/Community/Write');
-  };
+  const filteredPosts = useMemo(() => {
+    const keyword = searchValue.trim().toLocaleLowerCase("ko-KR");
+    if (!keyword) return posts;
+    return posts.filter((post) =>
+      [post.title, post.nickname, post.content]
+        .filter(Boolean)
+        .some((value) => String(value).toLocaleLowerCase("ko-KR").includes(keyword))
+    );
+  }, [posts, searchValue]);
 
-  //현재 페이지에 맞는 게시글 잘라내기
-  const startIndex = (currentPage - 1) * postsPerPage;
-  const endIndex = startIndex + postsPerPage;
+  const totalPages = Math.max(1, Math.ceil(filteredPosts.length / POSTS_PER_PAGE));
+  const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
+  const visiblePosts = filteredPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
 
-  const visiblePosts = posts.length === 0 ? [] : posts.slice(startIndex, endIndex);
+  useEffect(() => { setCurrentPage(1); }, [searchValue]);
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
 
-  // 페이지네이션 버튼 생성
-  const renderPagination = () => {
-    const maxPageButtons = 10; // 한 번에 보여줄 페이지 버튼 수
-    const pageButtons = [];
-
-    let startPage = Math.max(1, currentPage - Math.floor(maxPageButtons / 2));
-    let endPage = Math.min(totalPages, startPage + maxPageButtons - 1);
-
-    // 페이지 범위 조정
-    if (endPage - startPage + 1 < maxPageButtons && startPage > 1) {
-      startPage = Math.max(1, endPage - maxPageButtons + 1);
-    }
-
-
-    // 이전 페이지 버튼 
-    if (totalPages >= 10 && currentPage > 1) {
-      pageButtons.push(
-        <button key="prev" onClick={() => setCurrentPage(currentPage - 1)} className="px-2 py-1 text-(--brand-700) hover:text-(--brand-900)">
-          &lt;
-        </button>
-      );
-    }
-
-
-    // 페이지 번호 버튼들
-    for (let i = startPage; i <= endPage; i++) {
-      pageButtons.push(
-        <button
-          key={i}
-          onClick={() => setCurrentPage(i)}
-          className={`px-3 py-1 mx-1 ${currentPage === i ? 'font-medium text-(--brand-700)' : 'text-(--text-600)'
-            }`}
-        >
-          {i}
-        </button>
-      );
-    }
-
-    // 다음 페이지 버튼
-    if (totalPages >= 10 && currentPage < totalPages) {
-      pageButtons.push(
-        <button key="next" onClick={() => setCurrentPage(currentPage + 1)} className="px-2 py-1 text-(--brand-700) hover:text-(--brand-900)">
-          &gt;
-        </button>
-      );
-    }
-
-    return pageButtons;
-  };
-
-  // 실제 렌더링되는 부분
   return (
-    <div className="w-full mx-auto bg-white">
-      <div className="border-b border-gray-200">
-        <div className="py-3 px-4">
-
-          <div className="mt-3 relative">
-            <h1 className="text-lg font-medium ">커뮤니티</h1>
-            <div className='flex justify-end mb-2'>
-              {isLogin === true &&
-                <button type="button" onClick={goToWritePage} className="px-3 py-2 rounded-md text-xs bg-(--brand-600) text-white hover:bg-(--brand-700) transition-colors">
-                  글쓰기
-                </button>
-              }
-            </div>
-
-
-            <form className="flex">
-
-              <div className="relative grow">
-                <Input
-                  type="text"
-                  className="w-full py-2 px-3 text-sm border border-gray-300 rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="검색"
-                  value={searchValue}
-                  onChange={(e) => setSearchValue(e.target.value)}
-                />
-                <button type="submit" className="absolute right-2 top-1/2 transform -translate-y-1/2">
-                  검색
-                </button>
-              </div>
-
-            </form>
-          </div>
+    <section className="w-full max-w-2xl pb-8">
+      <header className="mb-7 flex items-end justify-between gap-4">
+        <div>
+          <p className="mb-2 text-xs font-bold tracking-[0.18em] text-(--brand-600)">POOPTIME TALK</p>
+          <h1 className="text-[clamp(1.8rem,7vw,2.35rem)] font-black tracking-[-0.04em] text-(--text-900)">커뮤니티</h1>
+          <p className="mt-2 text-sm leading-6 text-(--text-600)">가볍게 묻고, 자유롭게 이야기해요.</p>
         </div>
+        {isLogin && (
+          <button type="button" onClick={() => navigate("/Community/Write")} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-(--brand-700) px-4 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(114,72,53,0.18)] transition hover:-translate-y-0.5 hover:bg-(--brand-800)">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="2"><path d="M12 5v14M5 12h14" strokeLinecap="round" /></svg>
+            글쓰기
+          </button>
+        )}
+      </header>
+
+      <div className="mb-5 rounded-[1.4rem] border border-stone-200 bg-white p-2 shadow-[0_12px_35px_rgba(61,38,31,0.05)]">
+        <label className="flex items-center gap-3 rounded-[1rem] bg-stone-50 px-4 py-3.5 focus-within:ring-2 focus-within:ring-(--brand-200)">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-stone-400" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4 4" strokeLinecap="round" /></svg>
+          <span className="sr-only">커뮤니티 검색</span>
+          <input type="search" className="min-w-0 flex-1 bg-transparent text-sm text-(--text-900) outline-none placeholder:text-stone-400" placeholder="궁금한 이야기를 검색해 보세요" value={searchValue} onChange={(event) => setSearchValue(event.target.value)} />
+          {searchValue && (
+            <button type="button" onClick={() => setSearchValue("")} className="rounded-full p-1 text-stone-400 hover:bg-stone-200 hover:text-stone-600" aria-label="검색어 지우기">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="2"><path d="m7 7 10 10M17 7 7 17" strokeLinecap="round" /></svg>
+            </button>
+          )}
+        </label>
       </div>
 
-      {/* 게시글 목록 */}
-      <div className="divide-y divide-gray-200 h-90 ">
+      <div className="overflow-hidden rounded-[1.75rem] border border-stone-200 bg-white shadow-[0_18px_50px_rgba(61,38,31,0.06)]">
+        <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4 sm:px-6">
+          <h2 className="text-sm font-bold text-(--text-900)">전체 이야기</h2>
+          <span className="text-xs font-semibold text-stone-400">{filteredPosts.length}개의 글</span>
+        </div>
+
         {isLoading ? (
-          <div className="flex justify-center py-6">
-            <p className="text-sm">로딩 중...</p>
+          <div className="space-y-1 p-3" aria-label="게시글을 불러오는 중">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="animate-pulse rounded-2xl px-3 py-4"><div className="mb-3 h-4 w-2/3 rounded bg-stone-100" /><div className="h-3 w-1/3 rounded bg-stone-100" /></div>
+            ))}
           </div>
+        ) : error ? (
+          <div className="px-6 py-16 text-center"><div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-(--brand-50) text-xl">!</div><p className="text-sm font-semibold text-(--text-600)">{error}</p></div>
         ) : visiblePosts.length > 0 ? (
-          visiblePosts.map((post) => (
-            <Link to={`/Community/CommunityDetail/${post.board_id}`} key={post.board_id} className="block px-4 py-2 hover:bg-gray-50" state={post.nickname}>
-              <div className="flex flex-col">
-                <h2 className="text-base font-medium text-gray-900">{post.title.length > 15 ? post.title.slice(0, 15) + "..." : post.title}</h2>
-                <div className="flex items-center text-xs text-gray-500 mt-1">
-                  {/*<span>{post.user_id}</span>*/}
-                  {/* <span className="mx-1">•</span> */}
-                  <span>{new Date(post.date).toLocaleDateString()}</span>
+          <div className="divide-y divide-stone-100 px-3 sm:px-4">
+            {visiblePosts.map((post) => (
+              <Link to={`/Community/CommunityDetail/${post.board_id}`} key={post.board_id} className="group flex items-center gap-4 rounded-2xl px-3 py-4 transition hover:bg-(--brand-50) sm:px-4 sm:py-5" state={post.nickname}>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--brand-100) text-sm font-black text-(--brand-700)">{(post.nickname || "익").slice(0, 1)}</div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-[0.95rem] font-bold tracking-[-0.02em] text-(--text-900) group-hover:text-(--brand-700)">{post.title}</h3>
+                  <div className="mt-1.5 flex items-center gap-2 text-xs text-stone-400"><span className="max-w-28 truncate">{post.nickname || "익명"}</span><span className="h-0.5 w-0.5 rounded-full bg-stone-300" /><time>{formatPostDate(post.date)}</time></div>
                 </div>
-              </div>
-            </Link>
-          ))
-        ) : (
-          <div className="py-6 text-center text-gray-500 text-sm">
-            <p>게시글이 없습니다.</p>
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-stone-300 transition group-hover:translate-x-0.5 group-hover:stroke-(--brand-600)" strokeWidth="2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </Link>
+            ))}
           </div>
+        ) : (
+          <div className="px-6 py-16 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-stone-100 text-2xl">💬</div><p className="font-bold text-(--text-900)">{searchValue ? "검색 결과가 없어요" : "아직 게시글이 없어요"}</p><p className="mt-2 text-sm text-(--text-600)">{searchValue ? "다른 검색어로 찾아보세요." : "첫 번째 이야기를 남겨보세요."}</p></div>
+        )}
+
+        {totalPages > 1 && !isLoading && !error && (
+          <nav className="flex items-center justify-center gap-1 border-t border-stone-100 px-4 py-4" aria-label="커뮤니티 페이지">
+            <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={currentPage === 1} className="rounded-full p-2 text-(--text-600) hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-30" aria-label="이전 페이지"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="2"><path d="m15 5-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+            {Array.from({ length: totalPages }, (_, index) => index + 1).filter((page) => Math.abs(page - currentPage) <= 2 || page === 1 || page === totalPages).map((page, index, pages) => (
+              <span key={page} className="contents">
+                {index > 0 && page - pages[index - 1] > 1 && <span className="px-1 text-stone-300">···</span>}
+                <button type="button" onClick={() => setCurrentPage(page)} aria-current={currentPage === page ? "page" : undefined} className={`h-8 min-w-8 rounded-full px-2 text-xs font-bold transition ${currentPage === page ? "bg-(--brand-700) text-white" : "text-(--text-600) hover:bg-stone-100"}`}>{page}</button>
+              </span>
+            ))}
+            <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={currentPage === totalPages} className="rounded-full p-2 text-(--text-600) hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-30" aria-label="다음 페이지"><svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="2"><path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+          </nav>
         )}
       </div>
-
-      {/* 페이지네이션 */}
-      {totalPages > 1 && (
-        <div className="flex justify-center py-4 border-t border-gray-200 mt-2">
-          <nav className="inline-flex text-sm">{renderPagination()}</nav>
-        </div>
-      )}
-    </div>
+      {!isLogin && <p className="mt-5 text-center text-xs leading-5 text-stone-400">로그인하면 글과 댓글을 남길 수 있어요.</p>}
+    </section>
   );
 }

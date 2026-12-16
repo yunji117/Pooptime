@@ -22,14 +22,14 @@ const formats = [
 
 const QuillEditor = ({ value, onChange }) => {
     return (
-        <div className="h-[50vh] max-h-125 min-h-50 mb-8">
+        <div className="community-editor h-[46vh] max-h-120 min-h-72 overflow-hidden rounded-2xl border border-stone-200 bg-stone-50 transition focus-within:border-(--brand-300) focus-within:bg-white focus-within:ring-4 focus-within:ring-(--brand-50)">
             <ReactQuill
                 theme="snow"
                 value={value}
                 onChange={onChange}
                 modules={modules}
                 formats={formats}
-                className="h-full"
+                className="h-full border-0"
                 placeholder="내용을 입력하세요..."
             />
         </div>
