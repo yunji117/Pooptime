@@ -11,7 +11,7 @@ const formatPostDate = (value) => {
   return new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" }).format(date);
 };
 
-const PostRow = ({ post, preview = false }) => {
+const PostRow = ({ post, preview = false, locked = false, onLockedClick }) => {
   const content = (
     <>
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--brand-100) text-sm font-black text-(--brand-700)">{(post.nickname || "익").slice(0, 1)}</div>
@@ -27,6 +27,14 @@ const PostRow = ({ post, preview = false }) => {
     return <div className="flex items-center gap-4 px-6 py-5 sm:px-8" aria-hidden="true">{content}</div>;
   }
 
+  if (locked) {
+    return (
+      <button type="button" onClick={() => onLockedClick(post)} className="group flex w-full items-center gap-4 rounded-2xl px-3 py-4 text-left transition hover:bg-(--brand-50) sm:px-4 sm:py-5">
+        {content}
+      </button>
+    );
+  }
+
   return (
     <Link to={`/Community/CommunityDetail/${post.board_id}`} className="group flex items-center gap-4 rounded-2xl px-3 py-4 transition hover:bg-(--brand-50) sm:px-4 sm:py-5" state={post.nickname}>
       {content}
@@ -40,6 +48,7 @@ export default function Community() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchValue, setSearchValue] = useState("");
+  const [loginPromptPost, setLoginPromptPost] = useState(null);
   const { isLogin } = useContext(LoginContext);
   const navigate = useNavigate();
 
@@ -83,6 +92,20 @@ export default function Community() {
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);
+
+  useEffect(() => {
+    if (!loginPromptPost) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setLoginPromptPost(null);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [loginPromptPost]);
 
   return (
     <section className="w-full max-w-2xl pb-8">
@@ -130,7 +153,14 @@ export default function Community() {
         ) : displayPosts.length > 0 ? (
           <div>
             <div className="divide-y divide-stone-100 px-3 sm:px-4">
-              {displayPosts.map((post) => <PostRow post={post} key={post.board_id} />)}
+              {displayPosts.map((post) => (
+                <PostRow
+                  post={post}
+                  key={post.board_id}
+                  locked={!isLogin}
+                  onLockedClick={setLoginPromptPost}
+                />
+              ))}
             </div>
 
             {hiddenPostCount > 0 && (
@@ -167,6 +197,22 @@ export default function Community() {
         )}
       </div>
       {!isLogin && <p className="mt-5 text-center text-xs leading-5 text-stone-400">로그인하면 전체 글을 보고 직접 이야기도 남길 수 있어요.</p>}
+
+      {loginPromptPost && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/30 px-6 backdrop-blur-[3px]" role="presentation" onMouseDown={() => setLoginPromptPost(null)}>
+          <div className="w-full max-w-sm rounded-[1.75rem] border border-white/70 bg-white p-6 text-center shadow-[0_28px_80px_rgba(43,31,23,0.25)] sm:p-7" role="dialog" aria-modal="true" aria-labelledby="community-login-title" onMouseDown={(event) => event.stopPropagation()}>
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-(--brand-100) text-(--brand-700)">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6 fill-none stroke-current" strokeWidth="1.8"><rect x="5" y="10" width="14" height="10" rx="3" /><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" strokeLinecap="round" /></svg>
+            </div>
+            <p className="mb-2 text-xs font-bold tracking-[0.14em] text-(--brand-600)">MEMBERS ONLY</p>
+            <h2 id="community-login-title" className="text-xl font-black tracking-[-0.03em] text-(--text-900)">로그인하고 보기</h2>
+            <p className="mt-2 line-clamp-1 text-sm font-semibold text-(--text-600)">“{loginPromptPost.title}”</p>
+            <p className="mt-2 text-sm leading-6 text-stone-400">커뮤니티 글은 로그인 후 확인할 수 있어요.</p>
+            <button type="button" onClick={() => navigate("/login")} className="mt-5 h-12 w-full rounded-2xl bg-(--brand-700) text-sm font-bold text-white shadow-[0_10px_24px_rgba(114,72,53,0.18)] transition hover:-translate-y-0.5 hover:bg-(--brand-800)">로그인 하기</button>
+            <button type="button" onClick={() => setLoginPromptPost(null)} className="mt-2 h-11 w-full rounded-2xl text-sm font-bold text-stone-400 transition hover:bg-stone-50 hover:text-(--text-600)">다음에 볼게요</button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
